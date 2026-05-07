@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NuclearLex — Nuclear Legal & Regulatory Platform</title>
+<style>
+:root{--navy:#0d1b2a;--navy2:#1a2e42;--navy3:#243850;--gold:#b8924a;--gold2:#d4a96a;--cream:#f5f0e8;--cream2:#ede8df;--text:#1a1a1a;--text2:#4a4a4a;--text3:#7a7a7a;--border:#d8d3ca;--border2:#c4bfb6;--white:#ffffff;--red:#c0392b;--green:#1a6b3c;--amber:#8a6200;--radius:4px;--radius2:8px;--shadow:0 2px 12px rgba(0,0,0,0.08);--shadow2:0 4px 24px rgba(0,0,0,0.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:var(--cream);color:var(--text);font-size:15px;line-height:1.7;min-height:100vh}
+body.modal-open{overflow:hidden}
+
+/* NAV */
+nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:200;border-bottom:2px solid var(--gold)}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer}
+.nav-logo{width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--navy);font-weight:bold}
+.nav-title{color:var(--white);font-size:18px;letter-spacing:1px}
+.nav-title span{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-user-wrap{position:relative;display:none}
+.nav-user-wrap.visible{display:flex;align-items:center;gap:10px}
+.nav-avatar-btn{width:34px;height:34px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;font-size:12px;color:var(--navy);font-weight:bold;display:flex;align-items:center;justify-content:center}
+.nav-company-name{color:rgba(255,255,255,0.85);font-size:13px;font-family:Arial,sans-serif}
+.user-dropdown{position:absolute;top:48px;right:0;background:var(--white);border:1px solid var(--border);border-radius:var(--radius2);box-shadow:var(--shadow2);min-width:200px;display:none;z-index:300}
+.user-dropdown.open{display:block}
+.user-dropdown-item{padding:10px 16px;font-size:13px;font-family:Arial,sans-serif;cursor:pointer;color:var(--text2);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.user-dropdown-item:last-child{border-bottom:none}
+.user-dropdown-item:hover{background:var(--cream)}
+.user-dropdown-item.danger{color:var(--red)}
+.nav-btn{padding:8px 18px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:Arial,sans-serif;border:none;transition:all 0.2s}
+.nav-btn.outline{background:transparent;border:1px solid rgba(255,255,255,0.3);color:var(--cream)}
+.nav-btn.outline:hover{border-color:var(--gold);color:var(--gold)}
+.nav-btn.primary{background:var(--gold);color:var(--navy);font-weight:bold}
+.nav-btn.primary:hover{background:var(--gold2)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:4px;flex-direction:column;gap:5px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--cream);border-radius:2px}
+
+/* LAYOUT */
+.main{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{width:240px;background:var(--white);border-right:1px solid var(--border);flex-shrink:0;padding:1.5rem 0;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;transition:transform 0.3s}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:150}
+.sidebar-section{padding:0 0 1rem;margin-bottom:0.5rem;border-bottom:1px solid var(--border)}
+.sidebar-section:last-child{border-bottom:none}
+.sidebar-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:0 1.25rem;margin-bottom:6px;font-family:Arial,sans-serif;font-weight:bold}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 1.25rem;cursor:pointer;font-size:13.5px;color:var(--text2);transition:all 0.15s;font-family:Arial,sans-serif;border-left:3px solid transparent}
+.sidebar-item:hover{background:var(--cream);color:var(--text)}
+.sidebar-item.active{background:var(--cream2);color:var(--navy);border-left-color:var(--gold);font-weight:bold}
+.sidebar-icon{font-size:14px;width:18px;text-align:center}
+
+/* CONTENT */
+.content{flex:1;padding:2rem 2.5rem;max-width:960px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.page-header h1{font-size:22px;color:var(--navy);margin-bottom:4px}
+.page-header p{font-size:13px;color:var(--text3);font-family:Arial,sans-serif}
+.breadcrumb{font-size:11px;color:var(--text3);margin-bottom:8px;font-family:Arial,sans-serif;letter-spacing:0.5px}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius2);padding:1.5rem;margin-bottom:1rem}
+.card-title{font-size:14px;font-weight:bold;color:var(--navy);margin-bottom:0.75rem;font-family:Arial,sans-serif;display:flex;align-items:center;gap:8px}
+
+/* FORMS */
+.form-group{margin-bottom:1.25rem}
+.form-row{display:grid;gap:1rem;margin-bottom:1.25rem}
+.form-row.col2{grid-template-columns:1fr 1fr}
+.form-row.col3{grid-template-columns:1fr 1fr 1fr}
+label{display:block;font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;color:var(--text2);margin-bottom:5px;font-family:Arial,sans-serif}
+label .req{color:var(--red);margin-left:2px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:9px 12px;font-size:14px;font-family:Arial,sans-serif;border:1px solid var(--border2);border-radius:var(--radius);background:var(--white);color:var(--text);transition:border-color 0.2s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,27,42,0.08)}
+textarea{resize:vertical;min-height:120px;line-height:1.6}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7a7a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;cursor:pointer}
+.form-help{font-size:11px;color:var(--text3);margin-top:4px;font-family:Arial,sans-serif}
+.form-section{border-top:1px solid var(--border);margin-top:1.5rem;padding-top:1.25rem}
+.form-section-title{font-size:12px;font-weight:bold;color:var(--navy);margin-bottom:1rem;font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:0.5px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:var(--radius);font-size:13px;font-family:Arial,sans-serif;font-weight:bold;cursor:pointer;border:none;transition:all 0.2s;text-decoration:none;letter-spacing:0.3px;white-space:nowrap}
+.btn-primary{background:var(--navy);color:var(--white)}
+.btn-primary:hover{background:var(--navy2)}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{border-color:var(--navy);color:var(--navy);background:var(--cream)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-xs{padding:4px 10px;font-size:11px}
+.btn:disabled{opacity:0.45;cursor:not-allowed;pointer-events:none}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:1.25rem;align-items:center}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:2px;font-size:10px;font-weight:bold;letter-spacing:0.5px;font-family:Arial,sans-serif;text-transform:uppercase}
+.badge-navy{background:var(--navy);color:var(--gold)}
+.badge-gold{background:var(--gold);color:var(--navy)}
+.badge-green{background:#e6f4ed;color:var(--green);border:1px solid #a3d4b8}
+.badge-red{background:#fde8e8;color:var(--red);border:1px solid #f5b8b8}
+.badge-amber{background:#fef7e0;color:var(--amber);border:1px solid #f0d080}
+.badge-gray{background:#f0ede8;color:var(--text3);border:1px solid var(--border)}
+.badge-blue{background:#e8f0f8;color:#185FA5;border:1px solid #b5d4f4}
+
+/* ALERTS */
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;font-family:Arial,sans-serif;margin-bottom:1rem;border-left:4px solid;display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+.alert-warn{background:#fef7e0;border-color:#d4a030;color:#6b4c00}
+.alert-info{background:#e8f0f8;border-color:var(--navy);color:var(--navy)}
+.alert-success{background:#e6f4ed;border-color:var(--green);color:var(--green)}
+.alert-danger{background:#fde8e8;border-color:var(--red);color:var(--red)}
+.alert-felony{background:#1a0505;border-color:#c0392b;color:#f5b8b8;border-left-width:6px;border-radius:var(--radius2)}
+
+/* INLINE TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;padding:12px 20px;border-radius:var(--radius2);font-family:Arial,sans-serif;font-size:13px;font-weight:bold;z-index:9999;box-shadow:var(--shadow2);transition:opacity 0.4s;pointer-events:none}
+.toast-success{background:var(--green);color:white}
+.toast-error{background:var(--red);color:white}
+.toast-info{background:var(--navy);color:var(--gold)}
+
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:1.5rem}
+.tab{padding:10px 20px;font-size:13px;font-family:Arial,sans-serif;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s;font-weight:bold;letter-spacing:0.3px}
+.tab:hover{color:var(--navy)}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+
+/* STEPS */
+.steps{display:flex;align-items:center;margin-bottom:1.5rem;overflow-x:auto;padding-bottom:4px}
+.step-item{display:flex;align-items:center;flex:1;min-width:0}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;font-family:Arial,sans-serif;flex-shrink:0}
+.step-circle.done{background:var(--green);color:white}
+.step-circle.active{background:var(--navy);color:var(--gold)}
+.step-circle.pending{background:var(--border);color:var(--text3)}
+.step-label{font-size:11px;margin-left:6px;font-family:Arial,sans-serif;color:var(--text3);white-space:nowrap}
+.step-label.active{color:var(--navy);font-weight:bold}
+.step-line{flex:1;height:1px;background:var(--border);margin:0 8px;min-width:8px}
+
+/* OUTPUT */
+.doc-toolbar{background:var(--navy);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-radius:var(--radius2) var(--radius2) 0 0}
+.doc-toolbar-label{color:rgba(255,255,255,0.7);font-size:12px;font-family:Arial,sans-serif}
+.doc-toolbar-actions{display:flex;gap:6px;flex-wrap:wrap}
+.doc-toolbar-btn{padding:5px 12px;font-size:11px;font-family:Arial,sans-serif;font-weight:bold;border-radius:var(--radius);cursor:pointer;border:1px solid rgba(255,255,255,0.25);background:transparent;color:rgba(255,255,255,0.8);transition:all 0.2s}
+.doc-toolbar-btn:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.5)}
+.doc-toolbar-btn.gold{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.doc-body{padding:2rem;font-family:'Times New Roman',serif;font-size:13px;line-height:1.9;color:#111;white-space:pre-wrap;max-height:560px;overflow-y:auto;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius2) var(--radius2)}
+.doc-body.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;font-family:Arial,sans-serif;color:var(--text3);gap:14px}
+
+/* PDF PREVIEW */
+.pdf-wrap{background:#888;padding:20px;border-radius:var(--radius2);margin-top:1rem;max-height:580px;overflow-y:auto}
+.pdf-page{background:white;max-width:660px;margin:0 auto;padding:56px 64px;box-shadow:0 4px 24px rgba(0,0,0,0.3);font-family:'Times New Roman',serif;color:#000;font-size:11.5pt;line-height:1.85}
+.pdf-lh{text-align:center;border-bottom:3px double #000;padding-bottom:18px;margin-bottom:20px}
+.pdf-lh-platform{font-size:8pt;letter-spacing:3px;color:#888;text-transform:uppercase;margin-bottom:4px}
+.pdf-lh-title{font-size:14pt;font-weight:bold;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.pdf-lh-sub{font-size:9pt;color:#555}
+.pdf-meta{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:18px}
+.pdf-meta td{padding:4px 8px;border:1px solid #bbb;vertical-align:top}
+.pdf-meta td:first-child{font-weight:bold;background:#f5f5f0;width:32%}
+.pdf-classification{text-align:center;font-size:8pt;font-weight:bold;letter-spacing:1px;text-transform:uppercase;background:#fffde0;border:1px solid #ccc;padding:3px 8px;margin-bottom:16px}
+.pdf-content{white-space:pre-wrap;font-size:10.5pt;line-height:1.85}
+.pdf-footer{margin-top:36px;padding-top:12px;border-top:1px solid #000;font-size:8pt;color:#666;text-align:center}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(2px);padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius2);width:520px;max-width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow2)}
+.modal-header{background:var(--navy);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-radius:var(--radius2) var(--radius2) 0 0;position:sticky;top:0}
+.modal-header h2{color:var(--white);font-size:16px}
+.modal-header h2 span{color:var(--gold)}
+.modal-close{background:none;border:none;color:rgba(255,255,255,0.5);font-size:22px;cursor:pointer;line-height:1}
+.modal-close:hover{color:white}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--white)}
+.modal-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.modal-tab{padding:9px 18px;font-size:13px;font-family:Arial,sans-serif;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:bold;transition:all 0.15s}
+.modal-tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+.modal-tab:hover{color:var(--navy)}
+
+/* COMPLIANCE */
+.comp-item{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:6px;font-size:13px;font-family:Arial,sans-serif;background:var(--white)}
+
+/* PROCESS TRACKER */
+.track-stage{display:flex;gap:16px;padding:1rem 0;border-bottom:1px solid var(--border)}
+.track-stage:last-child{border-bottom:none}
+.track-num{width:34px;height:34px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;font-family:Arial,sans-serif;flex-shrink:0;margin-top:2px}
+.track-num.current{background:var(--gold);color:var(--navy)}
+.track-num.done{background:var(--green);color:white}
+.track-name{font-weight:bold;font-family:Arial,sans-serif;font-size:14px;color:var(--navy);margin-bottom:2px}
+.track-duration{font-size:11px;color:var(--text3);font-family:Arial,sans-serif;margin-bottom:4px}
+.track-docs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.track-mark-btn{font-size:11px;font-family:Arial,sans-serif;padding:3px 10px;border-radius:var(--radius);border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text3)}
+.track-mark-btn:hover{background:var(--cream);color:var(--navy)}
+.track-mark-btn.active{background:var(--green);color:white;border-color:var(--green)}
+
+/* ACCOUNT */
+.acc-section{background:var(--white);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;margin-bottom:1rem}
+.acc-section-hdr{background:var(--navy2);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.acc-section-title{color:var(--gold);font-size:12px;font-weight:bold;font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:1px}
+.acc-section-body{padding:1.25rem;display:none}
+.acc-section-body.open{display:block}
+.profile-bar-wrap{margin-bottom:1.5rem}
+.profile-bar-label{font-size:12px;font-family:Arial,sans-serif;color:var(--text2);margin-bottom:6px;display:flex;justify-content:space-between}
+.profile-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.profile-bar-fill{height:100%;background:var(--gold);border-radius:4px;transition:width 0.4s}
+
+/* REG LIBRARY */
+.reg-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:8px}
+.reg-code{font-family:'Courier New',monospace;font-size:12px;color:var(--navy);font-weight:bold}
+.reg-title{font-size:13px;font-family:Arial,sans-serif;color:var(--text);margin:4px 0;font-weight:bold}
+.reg-summary{font-size:12px;color:var(--text2);font-family:Arial,sans-serif;line-height:1.6}
+
+/* QA */
+.qa-bubble{padding:10px 14px;border-radius:var(--radius2);font-size:13px;font-family:Arial,sans-serif;line-height:1.7;max-width:85%;white-space:pre-wrap}
+.qa-bubble.user{background:var(--navy);color:white;margin-left:auto}
+.qa-bubble.asst{background:var(--white);border:1px solid var(--border);color:var(--text)}
+.qa-row{display:flex;margin-bottom:12px}
+.qa-row.user{justify-content:flex-end}
+.qa-row.asst{justify-content:flex-start}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius2);padding:1rem;text-align:center}
+.stat-value{font-size:26px;font-weight:bold;color:var(--navy);font-family:Arial,sans-serif}
+.stat-label{font-size:11px;color:var(--text3);font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:0.5px;margin-top:4px}
+
+/* CALENDAR */
+.cal-event{padding:8px 12px;border-radius:var(--radius);border-left:4px solid var(--gold);background:var(--white);border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:8px;font-family:Arial,sans-serif}
+.cal-event-date{font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);margin-bottom:2px}
+.cal-event-title{font-size:13px;font-weight:bold;color:var(--navy)}
+.cal-event-body{font-size:11px;color:var(--text2);margin-top:2px}
+.cal-event.urgent{border-left-color:var(--red)}
+.cal-event.done{border-left-color:var(--green);opacity:0.6}
+
+/* HISTORY */
+.hist-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);margin-bottom:6px;font-family:Arial,sans-serif;font-size:13px}
+.hist-title{font-weight:bold;color:var(--navy);margin-bottom:2px}
+.hist-meta{font-size:11px;color:var(--text3)}
+
+/* ONBOARDING */
+.onboard-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.onboard-step{background:var(--white);border:1px solid var(--border);border-radius:var(--radius2);padding:1.25rem;text-align:center;cursor:pointer;transition:border-color 0.2s}
+.onboard-step:hover{border-color:var(--gold)}
+.onboard-step.done{border-color:var(--green)}
+.onboard-step-icon{font-size:24px;margin-bottom:8px}
+.onboard-step-title{font-size:13px;font-weight:bold;font-family:Arial,sans-serif;color:var(--navy);margin-bottom:4px}
+.onboard-step-desc{font-size:11px;color:var(--text3);font-family:Arial,sans-serif}
+
+/* TERMS */
+.terms-body{font-size:12px;font-family:Arial,sans-serif;line-height:1.8;color:var(--text2);max-height:400px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+.terms-body h3{font-size:13px;color:var(--navy);margin:1rem 0 4px;font-weight:bold}
+
+/* SPINNER */
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--navy);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* LEGAL FOOTER */
+.legal-footer{background:var(--navy);border-top:1px solid var(--navy3);padding:1.5rem 2rem;font-family:Arial,sans-serif}
+.legal-footer-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2rem;margin-bottom:1rem}
+.legal-footer-col-title{font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.legal-footer-col-item{font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:4px;cursor:pointer}
+.legal-footer-col-item:hover{color:var(--gold)}
+.legal-footer-bottom{border-top:1px solid var(--navy3);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.legal-footer-notice{font-size:11px;color:rgba(255,255,255,0.4)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hamburger{display:flex}
+  .sidebar{position:fixed;top:64px;left:0;height:calc(100vh - 64px);z-index:160;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .content{padding:1rem}
+  .form-row.col2,.form-row.col3{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .onboard-steps{grid-template-columns:1fr}
+  .legal-footer-grid{grid-template-columns:1fr}
+  .nav-company-name{display:none}
+  .doc-toolbar{flex-direction:column;align-items:flex-start}
+}
+@media print{
+  nav,.sidebar,.legal-footer,.doc-toolbar,.btn-group,.steps,.tabs{display:none!important}
+  .content{padding:0;max-width:100%}
+  .doc-body{max-height:none;border:none;padding:0}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-brand" onclick="showPage('dashboard')">
+      <div class="nav-logo">⚛</div>
+      <span class="nav-title">Nuclear<span>Lex</span></span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user-wrap" id="navUserWrap">
+      <span class="nav-company-name" id="navCompanyName"></span>
+      <div style="position:relative">
+        <button class="nav-avatar-btn" id="navAvatarBtn" onclick="toggleUserDropdown()" aria-label="Account menu"></button>
+        <div class="user-dropdown" id="userDropdown">
+          <div class="user-dropdown-item" onclick="showPage('account');closeUserDropdown()">⊙ Company Profile</div>
+          <div class="user-dropdown-item" onclick="showPage('history');closeUserDropdown()">◫ Document History</div>
+          <div class="user-dropdown-item" onclick="showPage('calendar');closeUserDropdown()">◷ Deadline Calendar</div>
+          <div class="user-dropdown-item danger" onclick="logout()">↩ Sign Out</div>
+        </div>
+      </div>
+    </div>
+    <button class="nav-btn outline" id="navLoginBtn" onclick="openModal('authModal','login')">Sign In</button>
+    <button class="nav-btn primary" id="navRegBtn" onclick="openModal('authModal','register')">Create Account</button>
+  </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Platform</div>
+      <div class="sidebar-item active" data-page="dashboard" onclick="showPage('dashboard')"><span class="sidebar-icon">⊞</span>Dashboard</div>
+      <div class="sidebar-item" data-page="generator" onclick="showPage('generator')"><span class="sidebar-icon">◈</span>Document Generator</div>
+      <div class="sidebar-item" data-page="compliance" onclick="showPage('compliance')"><span class="sidebar-icon">◉</span>Compliance Checker</div>
+      <div class="sidebar-item" data-page="tracker" onclick="showPage('tracker')"><span class="sidebar-icon">◷</span>Process Tracker</div>
+      <div class="sidebar-item" data-page="qa" onclick="showPage('qa')"><span class="sidebar-icon">◎</span>Legal Q&amp;A Agent</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Reference</div>
+      <div class="sidebar-item" data-page="library" onclick="showPage('library')"><span class="sidebar-icon">◫</span>Regulation Library</div>
+      <div class="sidebar-item" data-page="calendar" onclick="showPage('calendar')"><span class="sidebar-icon">▦</span>Deadline Calendar</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Account</div>
+      <div class="sidebar-item" data-page="history" onclick="showPage('history')"><span class="sidebar-icon">◧</span>Document History</div>
+      <div class="sidebar-item" data-page="account" onclick="showPage('account')"><span class="sidebar-icon">⊙</span>Company Profile</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Legal</div>
+      <div class="sidebar-item" onclick="openModal('termsModal')"><span class="sidebar-icon">§</span>Terms of Service</div>
+      <div class="sidebar-item" onclick="openModal('privacyModal')"><span class="sidebar-icon">⊛</span>Privacy Policy</div>
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <!-- ══════════════════ DASHBOARD ══════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / DASHBOARD</div>
+        <h1>Nuclear Legal &amp; Regulatory Platform</h1>
+        <p>AI-assisted legal document automation for nuclear energy operators, developers, and regulatory affairs teams.</p>
+      </div>
+
+      <div id="guestBanner" class="alert alert-info">
+        <span>⚑</span>
+        <div>Sign in or create a company account to auto-populate documents and save your work. <a href="#" onclick="openModal('authModal','login')" style="color:var(--navy);font-weight:bold;">Sign in →</a></div>
+      </div>
+
+      <div id="welcomeBanner" class="alert alert-success" style="display:none">
+        <span>✓</span><div id="welcomeMsg">Welcome back.</div>
+      </div>
+
+      <div id="onboardSection" style="display:none;margin-bottom:1.5rem">
+        <div class="card-title" style="margin-bottom:1rem">Getting Started</div>
+        <div class="onboard-steps">
+          <div class="onboard-step" id="ob1" onclick="showPage('account')">
+            <div class="onboard-step-icon">⊙</div>
+            <div class="onboard-step-title">1. Complete Company Profile</div>
+            <div class="onboard-step-desc">Fill in your legal details to auto-populate all documents</div>
+          </div>
+          <div class="onboard-step" id="ob2" onclick="showPage('generator')">
+            <div class="onboard-step-icon">◈</div>
+            <div class="onboard-step-title">2. Generate Your First Document</div>
+            <div class="onboard-step-desc">Select reactor type, jurisdiction and document type</div>
+          </div>
+          <div class="onboard-step" id="ob3" onclick="showPage('tracker')">
+            <div class="onboard-step-icon">◷</div>
+            <div class="onboard-step-title">3. Set Your Licensing Stage</div>
+            <div class="onboard-step-desc">Track your position in the licensing process</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-value" style="color:var(--gold)" id="statDocs">0</div><div class="stat-label">Documents Generated</div></div>
+        <div class="stat-card"><div class="stat-value">27</div><div class="stat-label">Reactor Types Covered</div></div>
+        <div class="stat-card"><div class="stat-value">85+</div><div class="stat-label">Regulatory Instruments</div></div>
+      </div>
+
+      <div class="form-row col2">
+        <div class="card" style="cursor:pointer" onclick="showPage('generator')">
+          <div class="card-title">◈ Document Generator</div>
+          <p style="font-size:13px;color:var(--text2);font-family:Arial,sans-serif">Draft complete, submission-ready legal documents — licence applications, safety reports, environmental assessments — for NRC, IAEA, ONR, CNSC, and ASN. Follows mandatory NUREG chapter structures.</p>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('compliance')">
+          <div class="card-title">◉ Compliance Checker</div>
+          <p style="font-size:13px;color:var(--text2);font-family:Arial,sans-serif">Paste document text to audit against regulatory checklists. Receive a compliance score, gap analysis, and remediation recommendations per jurisdiction.</p>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('tracker')">
+          <div class="card-title">◷ Process Tracker</div>
+          <p style="font-size:13px;color:var(--text2);font-family:Arial,sans-serif">Mark your current licensing stage. Interactive roadmaps with timelines, required documents, and milestone checklists for NRC, ONR, IAEA, and CNSC.</p>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('qa')">
+          <div class="card-title">◎ Legal Q&amp;A Agent</div>
+          <p style="font-size:13px;color:var(--text2);font-family:Arial,sans-serif">Ask jurisdiction-specific nuclear regulatory questions. Select your jurisdiction before asking for pinned, citation-backed answers referencing CFR sections, IAEA safety guides, and ONR SAPs.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-felony">
+        <span style="font-size:16px">⚖</span>
+        <div>
+          <strong>Federal Criminal Warning:</strong> Submitting materially false information in a nuclear licence application is a federal felony under <strong>18 U.S.C. § 1001</strong> and <strong>42 U.S.C. § 2273</strong>, carrying penalties of up to 5–10 years imprisonment. NuclearLex generates draft documents for professional review only. All outputs must be verified by qualified nuclear regulatory counsel prior to submission to any regulatory authority. This platform does not constitute legal advice.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ GENERATOR ══════════════════ -->
+    <div class="page" id="page-generator">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / DOCUMENT GENERATOR</div>
+        <h1>Document Generator</h1>
+        <p>AI-assisted drafting of nuclear regulatory documents following mandatory regulatory structures (NUREG-0800, IAEA DS series, ONR GDA format).</p>
+      </div>
+
+      <div class="steps" id="genSteps">
+        <div class="step-item"><div class="step-circle active" id="sc1">1</div><div class="step-label active" id="sl1">Parameters</div><div class="step-line"></div></div>
+        <div class="step-item"><div class="step-circle pending" id="sc2">2</div><div class="step-label" id="sl2">Company Info</div><div class="step-line"></div></div>
+        <div class="step-item"><div class="step-circle pending" id="sc3">3</div><div class="step-label" id="sl3">Review</div><div class="step-line"></div></div>
+        <div class="step-item"><div class="step-circle pending" id="sc4">4</div><div class="step-label" id="sl4">Output</div></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="genStep1">
+        <div class="card">
+          <div class="card-title">1. Select Reactor Technology &amp; Jurisdiction</div>
+          <div class="form-row col2">
+            <div class="form-group">
+              <label>Reactor Type <span class="req">*</span></label>
+              <select id="selReactor">
+                <option value="">— Select reactor type —</option>
+                <optgroup label="Thermal Light-Water Reactors (LWR)">
+                  <option value="PWR">Pressurised Water Reactor (PWR)</option>
+                  <option value="BWR">Boiling Water Reactor (BWR)</option>
+                  <option value="APWR">Advanced PWR — Gen III+ (AP1000, EPR)</option>
+                  <option value="ABWR">Advanced BWR — Gen III+ (ABWR, ESBWR)</option>
+                </optgroup>
+                <optgroup label="Heavy-Water Reactors (HWR / PHWR)">
+                  <option value="PHWR">Pressurised Heavy-Water Reactor / CANDU (PHWR)</option>
+                  <option value="AHWR">Advanced Heavy Water Reactor (AHWR)</option>
+                </optgroup>
+                <optgroup label="Gas-Cooled Reactors (GCR / HTGR)">
+                  <option value="GCR">Gas-Cooled Reactor / Magnox (GCR)</option>
+                  <option value="AGR">Advanced Gas-Cooled Reactor (AGR)</option>
+                  <option value="HTGR">High-Temperature Gas-Cooled Reactor (HTGR)</option>
+                  <option value="PBMR">Pebble Bed Modular Reactor (PBMR)</option>
+                </optgroup>
+                <optgroup label="Fast Spectrum Reactors">
+                  <option value="SFR">Sodium-Cooled Fast Reactor (SFR)</option>
+                  <option value="LFR">Lead-Cooled Fast Reactor (LFR)</option>
+                  <option value="GFR">Gas-Cooled Fast Reactor (GFR)</option>
+                  <option value="FBR">Fast Breeder Reactor (FBR)</option>
+                </optgroup>
+                <optgroup label="Advanced / Novel Designs">
+                  <option value="MSR">Molten Salt Reactor (MSR)</option>
+                  <option value="SCWR">Supercritical Water-Cooled Reactor (SCWR)</option>
+                  <option value="RBMK">Light-Water Graphite Reactor (RBMK)</option>
+                  <option value="VVER">Water-Water Energetic Reactor (VVER)</option>
+                  <option value="THORIUM">Thorium Reactor (TMSR / LFTR)</option>
+                </optgroup>
+                <optgroup label="Small &amp; Micro Modular Reactors">
+                  <option value="SMR-PWR">Small Modular Reactor — PWR-type (SMR)</option>
+                  <option value="SMR-HTR">Small Modular Reactor — High-Temp Gas type</option>
+                  <option value="SMR-MSR">Small Modular Reactor — Molten Salt type</option>
+                  <option value="iSMR">Integral SMR / iPWR (NuScale, BWRX-300)</option>
+                  <option value="MMR">Micro Modular Reactor (MMR, under 10 MWe)</option>
+                </optgroup>
+                <optgroup label="Fusion Reactors">
+                  <option value="TOK">Tokamak Fusion Reactor (ITER-type)</option>
+                  <option value="ICF">Inertial Confinement Fusion (ICF)</option>
+                  <option value="SC-FUS">Compact / Spherical Fusion (ST40, HTS)</option>
+                </optgroup>
+                <optgroup label="Research &amp; Specialised">
+                  <option value="RR">Research Reactor</option>
+                  <option value="PROP">Naval Propulsion Reactor</option>
+                  <option value="DEMO">Demonstration / Prototype Reactor</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Regulatory Jurisdiction <span class="req">*</span></label>
+              <select id="selJuris" onchange="onJurisChange()">
+                <option value="">— Select jurisdiction —</option>
+                <option value="NRC">🇺🇸 NRC — Nuclear Regulatory Commission (USA)</option>
+                <option value="IAEA">🌐 IAEA — International Atomic Energy Agency</option>
+                <option value="ONR">🇬🇧 ONR — Office for Nuclear Regulation (UK)</option>
+                <option value="CNSC">🇨🇦 CNSC — Canadian Nuclear Safety Commission</option>
+                <option value="ASN">🇫🇷 ASN — Autorité de Sûreté Nucléaire (France)</option>
+                <option value="WANO">🌍 Multi-jurisdiction / WANO</option>
+              </select>
+            </div>
+          </div>
+          <div id="docTypeGroup" style="display:none">
+            <div class="form-group">
+              <label>Document Type <span class="req">*</span></label>
+              <select id="selDoc" onchange="onDocChange()">
+                <option value="">— Select document type —</option>
+              </select>
+              <div class="form-help" id="docRef"></div>
+            </div>
+            <div class="form-group">
+              <label>Licensing Stage</label>
+              <select id="selStage">
+                <option value="">— Select current stage —</option>
+                <option>Pre-Application / Feasibility</option>
+                <option>Site Characterisation</option>
+                <option>Design Certification</option>
+                <option>Construction Licensing</option>
+                <option>Operational Licensing</option>
+                <option>Commissioning</option>
+                <option>Full Power Operations</option>
+                <option>License Renewal</option>
+                <option>Decommissioning</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="genNext1()">Next: Company Information →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="genStep2" style="display:none">
+        <div class="alert alert-success" id="profileLoadedAlert" style="display:none">
+          <span>✓</span><div>Company profile loaded from your account. Review and adjust as needed.</div>
+        </div>
+        <div class="alert alert-info" id="profileMissingAlert" style="display:none">
+          <span>⚑</span><div>No company profile found. Fill in your details below, or <a href="#" onclick="showPage('account')" style="color:var(--navy);font-weight:bold">complete your profile</a> to auto-populate future documents.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Company &amp; Applicant Information</div>
+          <div class="form-section-title">Applicant Identity</div>
+          <div class="form-row col2">
+            <div class="form-group"><label>Legal Company Name</label><input type="text" id="g_company" placeholder="e.g. NuScale Power LLC"></div>
+            <div class="form-group"><label>Trading / Brand Name</label><input type="text" id="g_trading" placeholder="If different from legal name"></div>
+            <div class="form-group"><label>Company Registration / EIN Number</label><input type="text" id="g_regnum" placeholder="e.g. 0001234567"></div>
+            <div class="form-group"><label>Country of Incorporation</label><input type="text" id="g_incorp" placeholder="e.g. United States"></div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Regulatory &amp; Site Details</div>
+            <div class="form-row col2">
+              <div class="form-group"><label>Existing Licence / Permit Number</label><input type="text" id="g_licnum" placeholder="e.g. NPF-00000 (if existing)"></div>
+              <div class="form-group"><label>Docket Number</label><input type="text" id="g_docket" placeholder="e.g. 52-048"></div>
+              <div class="form-group"><label>Proposed / Existing Site Name</label><input type="text" id="g_site" placeholder="e.g. Clinch River Nuclear Site"></div>
+              <div class="form-group"><label>Site Country &amp; Region</label><input type="text" id="g_siteregion" placeholder="e.g. Tennessee, USA"></div>
+              <div class="form-group"><label>Site Coordinates</label><input type="text" id="g_coords" placeholder="e.g. 35.71N, 84.51W"></div>
+              <div class="form-group"><label>Cooling Water Source</label><input type="text" id="g_coolwater" placeholder="e.g. Clinch River (freshwater)"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Reactor Technical Parameters</div>
+            <div class="form-row col3">
+              <div class="form-group"><label>Thermal Power (MWt)</label><input type="text" id="g_mwt" placeholder="e.g. 1882 MWt"></div>
+              <div class="form-group"><label>Net Output (MWe)</label><input type="text" id="g_mwe" placeholder="e.g. 600 MWe"></div>
+              <div class="form-group"><label>Number of Units</label><input type="text" id="g_units" placeholder="e.g. 4"></div>
+              <div class="form-group"><label>Design Life (years)</label><input type="text" id="g_life" placeholder="e.g. 60 years"></div>
+              <div class="form-group"><label>Fuel Type &amp; Enrichment</label><input type="text" id="g_fuel" placeholder="e.g. UO2, 4.9% U-235"></div>
+              <div class="form-group"><label>Coolant / Moderator</label><input type="text" id="g_coolant" placeholder="e.g. Light water / Light water"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Authorised Representative</div>
+            <div class="form-row col2">
+              <div class="form-group"><label>Full Name</label><input type="text" id="g_repname" placeholder="e.g. Dr. Jane Smith"></div>
+              <div class="form-group"><label>Title / Position</label><input type="text" id="g_reptitle" placeholder="e.g. Chief Nuclear Officer"></div>
+              <div class="form-group"><label>Email Address</label><input type="email" id="g_repemail" placeholder="e.g. jsmith@company.com"></div>
+              <div class="form-group"><label>Direct Telephone</label><input type="tel" id="g_reptel" placeholder="e.g. +1 (503) 555-0100"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title">Document Reference &amp; Classification</div>
+            <div class="form-row col2">
+              <div class="form-group"><label>Internal Reference Number</label><input type="text" id="g_ref" placeholder="e.g. NP-2026-COL-001"></div>
+              <div class="form-group"><label>Submission Date</label><input type="date" id="g_date"></div>
+              <div class="form-group"><label>Document Revision</label><input type="text" id="g_rev" placeholder="e.g. Rev. 0 — Initial Submittal"></div>
+              <div class="form-group"><label>Security Classification</label>
+                <select id="g_class">
+                  <option>Unclassified — Publicly Available</option>
+                  <option>Official Use Only (OUO)</option>
+                  <option>Safeguards Information (SGI)</option>
+                  <option>Proprietary / Commercial-in-Confidence</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-outline" onclick="genStep(1)">← Back</button>
+            <button class="btn btn-primary" onclick="genStep(3)">Next: Review →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="genStep3" style="display:none">
+        <div class="card">
+          <div class="card-title">3. Review Document Specification</div>
+          <div id="reviewContent"></div>
+          <div class="alert alert-felony" style="margin-top:1rem">
+            <span>⚖</span>
+            <div><strong>Legal Responsibility:</strong> By proceeding, you confirm that all information provided is accurate to the best of your knowledge. Submitting materially false information to a nuclear regulatory authority is a criminal offence under <strong>18 U.S.C. § 1001</strong> and <strong>42 U.S.C. § 2273</strong>. NuclearLex generates draft documents only — all outputs require review by qualified nuclear regulatory counsel.</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-outline" onclick="genStep(2)">← Back</button>
+            <button class="btn btn-gold" onclick="generateDoc()">⚛ Generate Document →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div id="genStep4" style="display:none">
+        <div class="doc-toolbar">
+          <span class="doc-toolbar-label" id="outputLabel">—</span>
+          <div class="doc-toolbar-actions">
+            <button class="doc-toolbar-btn" onclick="copyOutput()">Copy Text</button>
+            <button class="doc-toolbar-btn" onclick="dlTxt()">↓ .txt</button>
+            <button class="doc-toolbar-btn" onclick="dlHtml()">↓ .html (Print→PDF)</button>
+            <button class="doc-toolbar-btn gold" onclick="togglePreview()">⊡ PDF Preview</button>
+            <button class="doc-toolbar-btn" onclick="resetGen()">New Document</button>
+          </div>
+        </div>
+        <div class="doc-body" id="docOutput">
+          <div class="loading"><div class="spinner"></div><div>Drafting legal document...</div><div style="font-size:11px;color:var(--text3)">Applying regulatory framework and mandatory structure</div></div>
+        </div>
+        <div id="pdfPreview" style="display:none"></div>
+        <div class="alert alert-warn" style="margin-top:1rem">
+          <span>⚠</span><div>This is an AI-generated draft. Structure follows mandatory regulatory templates but all content must be verified by qualified nuclear regulatory counsel before submission.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ COMPLIANCE ══════════════════ -->
+    <div class="page" id="page-compliance">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / COMPLIANCE CHECKER</div>
+        <h1>Compliance Checker</h1>
+        <p>Audit documents against regulatory checklists. Paste document text below. (File upload requires server deployment — see Enterprise features.)</p>
+      </div>
+      <div class="card">
+        <div class="form-row col2">
+          <div class="form-group">
+            <label>Regulatory Framework</label>
+            <select id="compJuris">
+              <option value="NRC">NRC (USA) — 10 CFR 50 / 10 CFR 52</option>
+              <option value="IAEA">IAEA — Safety Standards Series</option>
+              <option value="ONR">ONR (UK) — Safety Assessment Principles 2020</option>
+              <option value="CNSC">CNSC (Canada) — REGDOC Series</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Document Category</label>
+            <select id="compCategory">
+              <option>Safety Analysis Report</option>
+              <option>License / Licence Application</option>
+              <option>Emergency Preparedness Plan</option>
+              <option>Environmental Impact Statement</option>
+              <option>Quality Assurance Programme</option>
+              <option>Physical Security Plan</option>
+              <option>Probabilistic Risk Assessment</option>
+              <option>Decommissioning Plan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Document Text to Audit <span class="req">*</span></label>
+          <textarea id="compDoc" placeholder="Paste document text here for compliance analysis. For large documents, paste the executive summary and key sections..."></textarea>
+          <div class="form-help">Note: File upload (.pdf, .docx) is available in the Enterprise deployment. For the standalone version, paste relevant sections here.</div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="runCompliance()">Run Compliance Audit →</button>
+        </div>
+      </div>
+      <div id="compResult"></div>
+    </div>
+
+    <!-- ══════════════════ PROCESS TRACKER ══════════════════ -->
+    <div class="page" id="page-tracker">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / PROCESS TRACKER</div>
+        <h1>Licensing Process Tracker</h1>
+        <p>Mark your current stage. Your progress is saved to your account.</p>
+      </div>
+      <div class="card">
+        <div class="form-row col2" style="margin-bottom:0">
+          <div class="form-group" style="margin-bottom:0">
+            <label>Jurisdiction</label>
+            <select id="trackerJuris" onchange="renderTracker()">
+              <option value="NRC">NRC (USA)</option>
+              <option value="ONR">ONR (UK)</option>
+              <option value="IAEA">IAEA</option>
+              <option value="CNSC">CNSC (Canada)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="trackerBody"></div>
+    </div>
+
+    <!-- ══════════════════ Q&A ══════════════════ -->
+    <div class="page" id="page-qa">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / LEGAL Q&amp;A AGENT</div>
+        <h1>Legal Q&amp;A Agent</h1>
+        <p>Ask nuclear regulatory questions. Pin to a jurisdiction for targeted, citation-backed answers.</p>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="background:var(--navy2);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="font-size:12px;color:rgba(255,255,255,0.6);font-family:Arial,sans-serif;flex:1">Jurisdiction pin:</div>
+          <select id="qaJuris" style="width:auto;font-size:12px;padding:5px 28px 5px 10px;background:var(--navy);border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.85)">
+            <option value="all">All jurisdictions</option>
+            <option value="NRC">NRC (USA)</option>
+            <option value="IAEA">IAEA</option>
+            <option value="ONR">ONR (UK)</option>
+            <option value="CNSC">CNSC (Canada)</option>
+            <option value="ASN">ASN (France)</option>
+          </select>
+          <select id="qaReactorPin" style="width:auto;font-size:12px;padding:5px 28px 5px 10px;background:var(--navy);border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.85)">
+            <option value="">All reactor types</option>
+            <option>PWR</option><option>BWR</option><option>PHWR / CANDU</option>
+            <option>SMR</option><option>MSR</option><option>SFR</option>
+            <option>HTGR</option><option>Fusion</option>
+          </select>
+          <button class="btn btn-sm btn-outline" style="font-size:11px;border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.6)" onclick="clearQA()">Clear</button>
+        </div>
+        <div id="qaMessages" style="padding:1.25rem;min-height:340px;max-height:440px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
+          <div style="text-align:center;padding:2rem;color:var(--text3);font-family:Arial,sans-serif;font-size:13px">
+            <div style="font-size:22px;margin-bottom:8px">◎</div>
+            <div>Pin a jurisdiction above, then ask any nuclear regulatory or legal question.</div>
+            <div style="margin-top:10px;font-size:12px;line-height:1.8">
+              "What is the mandatory chapter structure for a FSAR under 10 CFR 50.34?"<br>
+              "What IAEA safeguards apply to a molten salt reactor?"<br>
+              "What are the ONR SAP 2020 requirements for a periodic safety review?"<br>
+              "What is the CNSC licensing process for a new SMR site?"
+            </div>
+          </div>
+        </div>
+        <div style="padding:1rem;border-top:1px solid var(--border);display:flex;gap:8px">
+          <input type="text" id="qaInput" placeholder="Ask a nuclear regulatory or legal question..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendQA()}">
+          <button class="btn btn-primary" onclick="sendQA()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ LIBRARY ══════════════════ -->
+    <div class="page" id="page-library">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / REGULATION LIBRARY</div>
+        <h1>Regulation Library</h1>
+        <p>Key nuclear regulatory instruments, codes, safety standards, and international conventions. Citations verified as of 2026.</p>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="form-row col2" style="margin-bottom:0">
+          <div class="form-group" style="margin-bottom:0"><input type="text" id="libSearch" placeholder="Search by code, title, or keyword..." oninput="renderLib()"></div>
+          <div class="form-group" style="margin-bottom:0">
+            <select id="libFilter" onchange="renderLib()">
+              <option value="All">All Bodies</option>
+              <option value="NRC">NRC (USA)</option>
+              <option value="IAEA">IAEA</option>
+              <option value="ONR">ONR (UK)</option>
+              <option value="CNSC">CNSC (Canada)</option>
+              <option value="ASN">ASN (France)</option>
+              <option value="International">International Conventions</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="libCount" style="font-size:12px;color:var(--text3);font-family:Arial,sans-serif;margin-bottom:12px"></div>
+      <div id="libBody"></div>
+    </div>
+
+    <!-- ══════════════════ CALENDAR ══════════════════ -->
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / DEADLINE CALENDAR</div>
+        <h1>Regulatory Deadline Calendar</h1>
+        <p>Track licensing milestones, reporting deadlines, and regulatory obligations. Add custom deadlines specific to your project.</p>
+      </div>
+      <div class="card">
+        <div class="form-row col3" style="margin-bottom:0">
+          <div class="form-group" style="margin-bottom:0"><label>Event Title</label><input type="text" id="calTitle" placeholder="e.g. NRC Periodic Safety Review"></div>
+          <div class="form-group" style="margin-bottom:0"><label>Due Date</label><input type="date" id="calDate"></div>
+          <div class="form-group" style="margin-bottom:0"><label>Category</label>
+            <select id="calCat">
+              <option>Licensing Milestone</option>
+              <option>Regulatory Filing</option>
+              <option>Inspection</option>
+              <option>Annual Report</option>
+              <option>Periodic Safety Review</option>
+              <option>IAEA Declaration</option>
+              <option>Internal Deadline</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group"><button class="btn btn-primary btn-sm" onclick="addCalEvent()">+ Add Deadline</button></div>
+      </div>
+      <div id="calBody"></div>
+    </div>
+
+    <!-- ══════════════════ HISTORY ══════════════════ -->
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / DOCUMENT HISTORY</div>
+        <h1>Document History</h1>
+        <p>All documents generated in this session. Sign in to persist history across sessions (Enterprise feature for cross-device sync).</p>
+      </div>
+      <div id="histBody"></div>
+    </div>
+
+    <!-- ══════════════════ ACCOUNT ══════════════════ -->
+    <div class="page" id="page-account">
+      <div class="page-header">
+        <div class="breadcrumb">NUCLEARLEX / COMPANY PROFILE</div>
+        <h1>Company Profile</h1>
+        <p>Your complete legal profile. All fields auto-populate generated documents. Stored securely in your browser.</p>
+      </div>
+      <div id="accountContent"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- LEGAL FOOTER -->
+<div class="legal-footer">
+  <div class="legal-footer-grid">
+    <div>
+      <div class="legal-footer-col-title">Platform</div>
+      <div class="legal-footer-col-item" onclick="showPage('generator')">Document Generator</div>
+      <div class="legal-footer-col-item" onclick="showPage('compliance')">Compliance Checker</div>
+      <div class="legal-footer-col-item" onclick="showPage('tracker')">Process Tracker</div>
+      <div class="legal-footer-col-item" onclick="showPage('library')">Regulation Library</div>
+    </div>
+    <div>
+      <div class="legal-footer-col-title">Legal</div>
+      <div class="legal-footer-col-item" onclick="openModal('termsModal')">Terms of Service</div>
+      <div class="legal-footer-col-item" onclick="openModal('privacyModal')">Privacy Policy</div>
+      <div class="legal-footer-col-item" onclick="openModal('disclaimerModal')">Legal Disclaimer</div>
+    </div>
+    <div>
+      <div class="legal-footer-col-title">Notice</div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.4);line-height:1.7">NuclearLex generates draft documents for professional review only. This platform does not constitute legal advice. All outputs must be verified by qualified nuclear regulatory counsel prior to submission to any regulatory authority.</div>
+    </div>
+  </div>
+  <div class="legal-footer-bottom">
+    <div class="legal-footer-notice">&copy; 2026 NuclearLex Platform. All regulatory citations verified as of May 2026.</div>
+    <div class="legal-footer-notice">18 U.S.C. § 1001 &bull; 42 U.S.C. § 2273 &bull; Nuclear Installations Act 1965 &bull; NSCA 1997</div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Nuclear<span>Lex</span> — Account Access</h2>
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <div class="modal-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="modal-tab" id="tabReg" onclick="switchAuthTab('register')">Create Account</div>
+      </div>
+      <div id="loginForm">
+        <div class="form-group"><label>Email Address <span class="req">*</span></label><input type="email" id="loginEmail" placeholder="email@company.com"></div>
+        <div class="form-group"><label>Password <span class="req">*</span></label><input type="password" id="loginPass" placeholder="Password"></div>
+        <div id="loginErr" class="alert alert-danger" style="display:none"><span>✕</span><div></div></div>
+        <div class="btn-group" style="margin-top:1rem"><button class="btn btn-primary" onclick="doLogin()" style="width:100%;justify-content:center">Sign In →</button></div>
+        <div style="margin-top:1rem;font-size:12px;color:var(--text3);font-family:Arial,sans-serif;text-align:center">Demo mode: enter any email + password to create a session.</div>
+      </div>
+      <div id="registerForm" style="display:none">
+        <div class="alert alert-info" style="font-size:12px"><span>⚑</span><div>Create your company account. Your profile auto-populates all generated legal documents.</div></div>
+        <div class="form-group"><label>Company Legal Name <span class="req">*</span></label><input type="text" id="r_company" placeholder="e.g. Meridian Nuclear Energy Ltd."></div>
+        <div class="form-row col2">
+          <div class="form-group"><label>Email <span class="req">*</span></label><input type="email" id="r_email" placeholder="admin@company.com"></div>
+          <div class="form-group"><label>Password <span class="req">*</span></label><input type="password" id="r_pass" placeholder="Min. 8 characters"></div>
+        </div>
+        <div class="form-group"><label>Country of Incorporation</label><input type="text" id="r_country" placeholder="e.g. United Kingdom"></div>
+        <div class="form-group"><label>Company Registration Number</label><input type="text" id="r_regnum" placeholder="e.g. 12345678"></div>
+        <div class="form-group"><label>Primary Regulatory Body</label>
+          <select id="r_body">
+            <option>NRC (USA)</option><option>ONR (UK)</option><option>CNSC (Canada)</option><option>ASN (France)</option><option>IAEA</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Authorised Representative</label><input type="text" id="r_rep" placeholder="e.g. Dr. James Carter, CEO"></div>
+        <div id="regErr" class="alert alert-danger" style="display:none"><span>✕</span><div></div></div>
+        <div class="btn-group" style="margin-top:0.5rem"><button class="btn btn-gold" onclick="doRegister()" style="width:100%;justify-content:center">Create Account →</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS MODAL -->
+<div class="modal-overlay" id="termsModal">
+  <div class="modal" style="width:640px">
+    <div class="modal-header"><h2>Terms of <span>Service</span></h2><button class="modal-close" onclick="closeModal('termsModal')">×</button></div>
+    <div class="modal-body">
+      <div class="terms-body">
+        <p><strong>Last updated: 6 May 2026</strong></p>
+        <h3>1. Nature of Service</h3>
+        <p>NuclearLex is an AI-assisted legal document drafting tool designed for use by qualified nuclear energy professionals. The platform generates draft regulatory documents for review purposes only. NuclearLex does not provide legal advice, and no attorney-client relationship is formed by use of this platform.</p>
+        <h3>2. User Responsibilities</h3>
+        <p>Users are solely responsible for the accuracy of all information inputted into the platform. All generated documents must be reviewed and verified by qualified nuclear regulatory counsel before submission to any regulatory authority. Users acknowledge that submitting materially false information to a nuclear regulatory authority may constitute a criminal offence under applicable law, including 18 U.S.C. § 1001 and 42 U.S.C. § 2273 in the United States.</p>
+        <h3>3. Regulatory Accuracy</h3>
+        <p>NuclearLex makes reasonable efforts to maintain accurate regulatory citations. However, regulations change and users must independently verify all citations against current official regulatory publications before reliance. NuclearLex accepts no liability for regulatory changes not yet reflected in the platform.</p>
+        <h3>4. Limitation of Liability</h3>
+        <p>To the fullest extent permitted by law, NuclearLex and its operators shall not be liable for any direct, indirect, incidental, consequential, or punitive damages arising from use of this platform, including any regulatory submissions made on the basis of generated documents.</p>
+        <h3>5. Intellectual Property</h3>
+        <p>Documents generated by NuclearLex on the basis of user-supplied information are the property of the user. The platform software, design, and regulatory database remain the intellectual property of NuclearLex.</p>
+        <h3>6. Data Storage</h3>
+        <p>In this standalone version, all user data is stored locally in the user's browser via localStorage. NuclearLex does not transmit user profile data to any external server. AI document generation requires transmission of user-supplied parameters to the Anthropic API, governed by Anthropic's privacy policy.</p>
+        <h3>7. Governing Law</h3>
+        <p>These terms are governed by applicable law in the jurisdiction of the user's principal place of business.</p>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('termsModal')">I Understand</button></div>
+  </div>
+</div>
+
+<!-- PRIVACY MODAL -->
+<div class="modal-overlay" id="privacyModal">
+  <div class="modal" style="width:640px">
+    <div class="modal-header"><h2>Privacy <span>Policy</span></h2><button class="modal-close" onclick="closeModal('privacyModal')">×</button></div>
+    <div class="modal-body">
+      <div class="terms-body">
+        <p><strong>Last updated: 6 May 2026</strong></p>
+        <h3>1. Data We Collect</h3>
+        <p>NuclearLex (standalone version) collects company profile information, document generation parameters, and session data entered by the user. This data is stored exclusively in the user's browser localStorage and is not transmitted to NuclearLex servers.</p>
+        <h3>2. AI Processing</h3>
+        <p>When generating documents or using the Q&A agent, user-supplied parameters (company name, site details, document type, regulatory jurisdiction) are transmitted to the Anthropic Claude API for processing. This transmission is governed by Anthropic's Privacy Policy at anthropic.com/privacy. Users should not input classified, secret, or export-controlled technical information into the platform.</p>
+        <h3>3. No Tracking</h3>
+        <p>The standalone version of NuclearLex does not use cookies, analytics trackers, advertising pixels, or any third-party tracking technology.</p>
+        <h3>4. Data Deletion</h3>
+        <p>Users may delete all stored data at any time by clearing their browser's localStorage for this site, or by using the "Delete Account Data" option in the Company Profile page.</p>
+        <h3>5. GDPR</h3>
+        <p>Users in the European Economic Area have the right to access, correct, and delete their personal data. As all data is stored locally, these rights are exercised directly through the browser. For questions, contact the platform operator.</p>
+        <h3>6. Security</h3>
+        <p>This standalone version uses browser localStorage. Users are advised not to use shared or public computers when accessing NuclearLex. Passwords are hashed before storage using SHA-256 via the Web Crypto API.</p>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('privacyModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- DISCLAIMER MODAL -->
+<div class="modal-overlay" id="disclaimerModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Legal <span>Disclaimer</span></h2><button class="modal-close" onclick="closeModal('disclaimerModal')">×</button></div>
+    <div class="modal-body">
+      <div class="alert alert-felony" style="margin-bottom:1rem">
+        <span>⚖</span>
+        <div><strong>Federal Criminal Warning:</strong> Submitting materially false information in a nuclear licence application is a federal felony under 18 U.S.C. § 1001 and 42 U.S.C. § 2273, carrying penalties of up to 5–10 years imprisonment and substantial fines.</div>
+      </div>
+      <div class="terms-body">
+        <h3>Not Legal Advice</h3>
+        <p>NuclearLex is a document drafting tool, not a law firm. Nothing on this platform constitutes legal advice. No attorney-client relationship is established by use of this platform.</p>
+        <h3>Professional Review Required</h3>
+        <p>All documents generated by NuclearLex must be reviewed and approved by qualified nuclear regulatory counsel before submission to any regulatory body, including the NRC, IAEA, ONR, CNSC, or ASN.</p>
+        <h3>Regulatory Changes</h3>
+        <p>Nuclear regulations are subject to change. Users must independently verify all regulatory citations against current official publications. The ONR Safety Assessment Principles cited in this platform reflect the 2020 revision. CNSC REGDOC citations reflect versions current as of 2026.</p>
+        <h3>Export Control</h3>
+        <p>Users must not input information subject to export control regulations (EAR, ITAR, or equivalent) into this platform. Nuclear technology information may be subject to strict export control laws.</p>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('disclaimerModal')">Acknowledged</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" style="opacity:0"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+const API = 'https://api.anthropic.com/v1/messages';
+let currentUser = null;
+let genOutputText = '';
+let genMeta = {};
+let pdfVisible = false;
+let qaHistory = [];
+let docHistory = JSON.parse(sessionStorage.getItem('nlex_history') || '[]');
+let calEvents = JSON.parse(localStorage.getItem('nlex_cal') || '[]');
+let trackerStages = JSON.parse(localStorage.getItem('nlex_tracker') || '{}');
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast toast-' + type;
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+
+// ═══════════════════════════════════════════════════
+// NAV / SIDEBAR
+// ═══════════════════════════════════════════════════
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function toggleUserDropdown() {
+  document.getElementById('userDropdown').classList.toggle('open');
+}
+function closeUserDropdown() {
+  document.getElementById('userDropdown').classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.nav-user-wrap')) closeUserDropdown();
+});
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  document.querySelectorAll('.sidebar-item[data-page]').forEach(s => {
+    s.classList.toggle('active', s.dataset.page === id);
+  });
+  if (id === 'tracker') renderTracker();
+  if (id === 'library') renderLib();
+  if (id === 'account') renderAccount();
+  if (id === 'history') renderHistory();
+  if (id === 'calendar') renderCal();
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+  }
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════
+function openModal(id, tab) {
+  document.getElementById(id).classList.add('open');
+  document.body.classList.add('modal-open');
+  if (tab) switchAuthTab(tab);
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.classList.remove('modal-open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+function switchAuthTab(tab) {
+  document.getElementById('loginForm').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabReg').classList.toggle('active', tab === 'register');
+}
+
+// ═══════════════════════════════════════════════════
+// AUTH (password hashed via SHA-256)
+// ═══════════════════════════════════════════════════
+async function hashPass(pass) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  if (!email || !pass) { showErr(err, 'Please enter your email and password.'); return; }
+  const key = 'nlex_u_' + email;
+  let user = JSON.parse(localStorage.getItem(key) || 'null');
+  if (!user) {
+    const hashed = await hashPass(pass);
+    user = { email, passHash: hashed, company: email.split('@')[1]?.split('.')[0] || 'Company', profile: {}, firstLogin: true };
+    localStorage.setItem(key, JSON.stringify(user));
+  } else {
+    const hashed = await hashPass(pass);
+    if (user.passHash && user.passHash !== hashed) { showErr(err, 'Incorrect password.'); return; }
+  }
+  currentUser = user;
+  err.style.display = 'none';
+  onLogin();
+  closeModal('authModal');
+}
+
+async function doRegister() {
+  const company = document.getElementById('r_company').value.trim();
+  const email = document.getElementById('r_email').value.trim();
+  const pass = document.getElementById('r_pass').value;
+  const err = document.getElementById('regErr');
+  if (!company) { showErr(err, 'Company name is required.'); return; }
+  if (!email) { showErr(err, 'Email is required.'); return; }
+  if (pass.length < 8) { showErr(err, 'Password must be at least 8 characters.'); return; }
+  const hashed = await hashPass(pass);
+  const user = {
+    email, passHash: hashed, company,
+    profile: { company, email, country: document.getElementById('r_country').value, regnum: document.getElementById('r_regnum').value, rep: document.getElementById('r_rep').value, primary_body: document.getElementById('r_body').value },
+    firstLogin: true
+  };
+  localStorage.setItem('nlex_u_' + email, JSON.stringify(user));
+  currentUser = user;
+  err.style.display = 'none';
+  onLogin();
+  closeModal('authModal');
+  showPage('account');
+  showToast('Account created. Complete your company profile.', 'info');
+}
+
+function showErr(el, msg) {
+  el.style.display = 'flex';
+  el.querySelector('div').textContent = msg;
+}
+
+function onLogin() {
+  const u = currentUser;
+  document.getElementById('navUserWrap').classList.add('visible');
+  document.getElementById('navLoginBtn').style.display = 'none';
+  document.getElementById('navRegBtn').style.display = 'none';
+  const initials = (u.company || u.email).substring(0,2).toUpperCase();
+  document.getElementById('navAvatarBtn').textContent = initials;
+  document.getElementById('navCompanyName').textContent = u.company || u.email;
+  document.getElementById('guestBanner').style.display = 'none';
+  document.getElementById('welcomeBanner').style.display = 'flex';
+  document.getElementById('welcomeMsg').textContent = 'Welcome' + (u.firstLogin ? '' : ' back') + ', ' + (u.company || u.email) + '.';
+  if (u.firstLogin) { document.getElementById('onboardSection').style.display = 'block'; u.firstLogin = false; saveUser(); }
+  updateStatDocs();
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('navUserWrap').classList.remove('visible');
+  document.getElementById('navLoginBtn').style.display = '';
+  document.getElementById('navRegBtn').style.display = '';
+  document.getElementById('guestBanner').style.display = 'flex';
+  document.getElementById('welcomeBanner').style.display = 'none';
+  document.getElementById('onboardSection').style.display = 'none';
+  closeUserDropdown();
+  showToast('Signed out.', 'info');
+}
+
+function saveUser() {
+  if (currentUser) localStorage.setItem('nlex_u_' + currentUser.email, JSON.stringify(currentUser));
+}
+
+function updateStatDocs() {
+  document.getElementById('statDocs').textContent = docHistory.length;
+}
+
+// ═══════════════════════════════════════════════════
+// DOCUMENT GENERATOR
+// ═══════════════════════════════════════════════════
+const DOC_TYPES = {
+  NRC:[
+    {l:'Combined License (COL) Application',r:'10 CFR 52, Subpart C'},
+    {l:'Construction Permit Application',r:'10 CFR 50.30 / 50.34'},
+    {l:'Early Site Permit (ESP) Application',r:'10 CFR 52, Subpart A'},
+    {l:'Operating License Application',r:'10 CFR 50.40'},
+    {l:'Standard Design Certification Application',r:'10 CFR 52, Subpart B'},
+    {l:'Preliminary Safety Analysis Report (PSAR)',r:'10 CFR 50.34(a) / NUREG-0800'},
+    {l:'Final Safety Analysis Report (FSAR)',r:'10 CFR 50.34(b) / NUREG-0800'},
+    {l:'Probabilistic Risk Assessment (PRA) Report',r:'10 CFR 50 App. A / RG 1.200 Rev.3'},
+    {l:'Environmental Impact Statement (EIS)',r:'10 CFR 51.20 / NUREG-1555'},
+    {l:'Environmental Assessment (EA)',r:'10 CFR 51.21'},
+    {l:'Emergency Preparedness Plan',r:'10 CFR 50.47 / NUREG-0654 Rev.2'},
+    {l:'Quality Assurance Programme (QAPD)',r:'10 CFR 50 Appendix B / RG 1.28'},
+    {l:'Physical Security Plan',r:'10 CFR 73.55'},
+    {l:'Cyber Security Plan',r:'10 CFR 73.54'},
+    {l:'Technical Specifications',r:'10 CFR 50.36'},
+    {l:'License Amendment Request (LAR)',r:'10 CFR 50.90'},
+    {l:'License Renewal Application (LRA)',r:'10 CFR 54'},
+    {l:'Decommissioning Plan (PSDAR)',r:'10 CFR 50.82 / NUREG-1713'},
+    {l:'Fitness-for-Duty Programme',r:'10 CFR 26'},
+    {l:'Financial Qualifications Report',r:'10 CFR 50.33(f)'},
+  ],
+  IAEA:[
+    {l:'Safety Assessment Report',r:'IAEA SSG-30'},
+    {l:'Site Evaluation Safety Report',r:'IAEA NS-R-3 Rev.1 (2016)'},
+    {l:'Design Safety Assessment',r:'IAEA SSR-2/1 Rev.1 (2016)'},
+    {l:'Comprehensive Safeguards Agreement Documentation',r:'IAEA INFCIRC/153'},
+    {l:'Additional Protocol Declaration',r:'IAEA INFCIRC/540'},
+    {l:'Nuclear Security Plan',r:'IAEA NSS No.13 / NSS-25-G'},
+    {l:'Emergency Preparedness Report',r:'IAEA GS-R-2 / GSG-2'},
+    {l:'Environmental Assessment',r:'IAEA GSG-10'},
+    {l:'Radiation Protection Programme',r:'IAEA GSR Part 3'},
+    {l:'Radioactive Waste Management Plan',r:'IAEA GSR Part 5'},
+    {l:'IRRS Self-Assessment Report',r:'IAEA IRRS Programme'},
+    {l:'Nuclear Material Accountancy Report',r:'IAEA INFCIRC/153 Part II'},
+    {l:'Spent Fuel Management Plan',r:'IAEA SSG-40'},
+  ],
+  ONR:[
+    {l:'Generic Design Assessment (GDA) Submission',r:'ONR GDA Process / Step 4'},
+    {l:'Nuclear Site Licence Application',r:'Nuclear Installations Act 1965 s.1'},
+    {l:'Consent to Construct (LC20)',r:'ONR Licence Condition 20'},
+    {l:'Pre-Construction Safety Case',r:'ONR SAPs 2020 / TAG 001'},
+    {l:'Operational Safety Case',r:'ONR SAPs 2020 EKP.1 / LC23'},
+    {l:'Periodic Safety Review (PSR)',r:'ONR SAPs 2020 / LC15'},
+    {l:'Environmental Permit Application',r:'Environmental Permitting (E&W) Regs 2016'},
+    {l:'Nuclear Site Security Plan',r:'Nuclear Industries Security Regs 2003'},
+    {l:'Decommissioning Programme Document',r:'Energy Act 2004 s.3'},
+    {l:'Fault Schedule and Accident Analysis',r:'ONR SAPs 2020 FAP.1-FAP.5'},
+    {l:'Conventional Construction Consent (LC19)',r:'ONR Licence Condition 19'},
+    {l:'Human Factors Integration Plan',r:'ONR TAG 06 Rev.1'},
+    {l:'Transport Safety Case',r:'Carriage of Dangerous Goods Regs 2009'},
+  ],
+  CNSC:[
+    {l:'Licence to Prepare Site',r:'NSCA s.24 / REGDOC-1.1.1'},
+    {l:'Licence to Construct',r:'NSCA s.24 / REGDOC-1.1.2'},
+    {l:'Licence to Operate',r:'NSCA s.24 / REGDOC-2.9.1'},
+    {l:'Licence to Decommission',r:'NSCA s.24 / REGDOC-2.11.2'},
+    {l:'Environmental Impact Assessment',r:'Impact Assessment Act 2019'},
+    {l:'Probabilistic Safety Assessment',r:'CNSC REGDOC-2.4.2 Rev.1 (2014)'},
+    {l:'Emergency Response Plan',r:'CNSC REGDOC-2.10.1 Rev.1'},
+    {l:'Radiation Protection Programme',r:'CNSC REGDOC-2.7.1 Rev.2'},
+    {l:'Nuclear Security Programme',r:'CNSC REGDOC-2.12.3'},
+    {l:'Safeguards and Nuclear Material Accounting',r:'CNSC REGDOC-2.13.1'},
+    {l:'Financial Guarantee for Decommissioning',r:'CNSC REGDOC-3.3.1'},
+  ],
+  ASN:[
+    {l:'Creation Authorization Decree Request (DAC)',r:'Code Envir. L.593-7 / Décret INB 2007-1557'},
+    {l:'Safety Options Dossier (DOS)',r:'Guide ASN n°22 — RPrS Guidance'},
+    {l:'Preliminary Safety Report (RPrS)',r:'Décret INB 2007-1557 Art.7'},
+    {l:'Final Safety Report (RDS)',r:'Décret INB 2007-1557 Art.20'},
+    {l:'Commissioning Authorization Request',r:'ASN Decision 2017-DC-0616'},
+    {l:'Periodic Safety Review Report (REP)',r:'Décret INB Art.29'},
+    {l:'Decommissioning Authorization Request',r:'Code Envir. L.593-25'},
+  ],
+  WANO:[
+    {l:'Cross-border Safety Assessment',r:'IAEA + Bilateral Treaties'},
+    {l:'WANO Peer Review Preparation Report',r:'WANO GL 2007-01'},
+    {l:'Bilateral Nuclear Cooperation Agreement (123 Agreement)',r:'US Atomic Energy Act s.123 / Euratom'},
+    {l:'Multinational Licensing Framework Document',r:'Multi-treaty'},
+    {l:'Cross-border Emergency Notification Protocol',r:'Convention on Early Notification 1986'},
+  ]
+};
+
+function onJurisChange() {
+  const j = document.getElementById('selJuris').value;
+  const sel = document.getElementById('selDoc');
+  sel.innerHTML = '<option value="">— Select document type —</option>';
+  if (j && DOC_TYPES[j]) {
+    DOC_TYPES[j].forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.l; o.dataset.ref = d.r; o.textContent = d.l;
+      sel.appendChild(o);
+    });
+    document.getElementById('docTypeGroup').style.display = '';
+  }
+}
+
+function onDocChange() {
+  const sel = document.getElementById('selDoc');
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('docRef').textContent = opt.dataset.ref ? 'Regulatory reference: ' + opt.dataset.ref : '';
+}
+
+function genNext1() {
+  const r = document.getElementById('selReactor').value;
+  const j = document.getElementById('selJuris').value;
+  const d = document.getElementById('selDoc').value;
+  if (!r || !j || !d) { showToast('Please select reactor type, jurisdiction, and document type.', 'error'); return; }
+  genStep(2);
+}
+
+function genStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const stepEl = document.getElementById('genStep' + i);
+    if (stepEl) stepEl.style.display = i === n ? '' : 'none';
+    const c = document.getElementById('sc' + i);
+    const l = document.getElementById('sl' + i);
+    if (c) { c.className = 'step-circle ' + (i < n ? 'done' : i === n ? 'active' : 'pending'); c.textContent = i < n ? '✓' : i; }
+    if (l) { l.className = 'step-label' + (i === n ? ' active' : ''); }
+  }
+  if (n === 2) loadProfileIntoForm();
+  if (n === 3) buildReview();
+}
+
+function loadProfileIntoForm() {
+  const p = currentUser?.profile || {};
+  const map = {g_company:'company',g_trading:'trading',g_regnum:'regnum',g_incorp:'country',g_licnum:'licnum',g_docket:'docket',g_site:'site',g_siteregion:'siteregion',g_coords:'coords',g_coolwater:'coolwater',g_mwt:'mwt',g_mwe:'mwe',g_units:'units',g_life:'life',g_fuel:'fuel',g_coolant:'coolant',g_repname:'rep_name',g_reptitle:'rep_title',g_repemail:'rep_email',g_reptel:'rep_tel',g_ref:'doc_ref',g_rev:'doc_rev'};
+  let filled = 0;
+  Object.entries(map).forEach(([id, key]) => { const el = document.getElementById(id); if (el && p[key]) { el.value = p[key]; filled++; } });
+  document.getElementById('profileLoadedAlert').style.display = filled > 3 ? 'flex' : 'none';
+  document.getElementById('profileMissingAlert').style.display = filled <= 3 ? 'flex' : 'none';
+}
+
+function gv(id) { return document.getElementById(id)?.value || '[NOT PROVIDED]'; }
+
+function buildReview() {
+  const r = document.getElementById('selReactor').value;
+  const j = document.getElementById('selJuris').value;
+  const d = document.getElementById('selDoc').value;
+  const s = document.getElementById('selStage').value;
+  genMeta = { r, j, d, s };
+  const items = [['Document',d],['Regulation',document.getElementById('selDoc').options[document.getElementById('selDoc').selectedIndex]?.dataset?.ref],['Reactor',r],['Jurisdiction',j],['Stage',s||'—'],['Company',gv('g_company')],['Site',gv('g_site')],['Output',gv('g_mwe')+' MWe'],['Representative',gv('g_repname')],['Reference',gv('g_ref')],['Date',gv('g_date')]];
+  document.getElementById('reviewContent').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem">${items.map(([k,v])=>`<div style="background:var(--cream2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px"><div style="font-size:10px;font-family:Arial,sans-serif;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">${k}</div><div style="font-size:13px;font-family:Arial,sans-serif;color:var(--text);margin-top:2px">${v||'—'}</div></div>`).join('')}</div>`;
+}
+
+const NUREG_STRUCTURES = {
+  NRC_FSAR: `MANDATORY CHAPTER STRUCTURE (per NUREG-0800 Standard Review Plan):
+Chapter 1: Introduction and General Description of Plant
+Chapter 2: Site Characteristics
+Chapter 3: Design of Structures, Components, Equipment, and Systems
+Chapter 4: Reactor
+Chapter 5: Reactor Coolant System and Connected Systems
+Chapter 6: Engineered Safety Features
+Chapter 7: Instrumentation and Controls
+Chapter 8: Electric Power
+Chapter 9: Auxiliary Systems
+Chapter 10: Steam and Power Conversion
+Chapter 11: Radioactive Waste Management
+Chapter 12: Radiation Protection
+Chapter 13: Conduct of Operations
+Chapter 14: Initial Test Program and ITAAC
+Chapter 15: Accident Analyses
+Chapter 16: Technical Specifications
+Chapter 17: Quality Assurance
+Chapter 18: Human Factors Engineering
+Chapter 19: Probabilistic Risk Assessment and Severe Accident Evaluation`,
+  ONR_GDA: `MANDATORY GDA SUBMISSION STRUCTURE (ONR GDA Process):
+Step 1: Fundamental Safety Overview
+Step 2: Pre-Licensing Nuclear Safety Assessment
+Step 3: Detailed Technical Assessment
+Step 4: Design Acceptance Confirmation (DAC)
+Required documents: Pre-Licensing Safety Report (PLSR), Fundamental Hazard Assessment, Safety Case Index`,
+  IAEA_SAR: `MANDATORY STRUCTURE (IAEA SSG-30 Safety Assessment):
+Section 1: Introduction and Scope
+Section 2: Description of Facility
+Section 3: Site Characteristics
+Section 4: Design Basis
+Section 5: Safety Analysis — Normal Operations
+Section 6: Safety Analysis — Postulated Initiating Events
+Section 7: Severe Accident Analysis
+Section 8: Radiation Protection
+Section 9: Emergency Preparedness
+Section 10: Decommissioning Considerations`,
+};
+
+async function generateDoc() {
+  genStep(4);
+  const docRef = document.getElementById('selDoc').options[document.getElementById('selDoc').selectedIndex]?.dataset?.ref || '';
+  let structureHint = '';
+  if (genMeta.j === 'NRC' && (genMeta.d.includes('Final Safety') || genMeta.d.includes('FSAR'))) structureHint = NUREG_STRUCTURES.NRC_FSAR;
+  else if (genMeta.j === 'NRC' && genMeta.d.includes('Preliminary Safety')) structureHint = NUREG_STRUCTURES.NRC_FSAR;
+  else if (genMeta.j === 'ONR' && genMeta.d.includes('GDA')) structureHint = NUREG_STRUCTURES.ONR_GDA;
+  else if (genMeta.j === 'IAEA' && genMeta.d.includes('Safety Assessment')) structureHint = NUREG_STRUCTURES.IAEA_SAR;
+
+  const prompt = `You are a senior nuclear regulatory attorney with 30+ years experience across NRC, IAEA, ONR, CNSC, and ASN jurisdictions. Generate a COMPLETE, professionally formatted, submission-ready nuclear regulatory legal document.
+
+DOCUMENT TYPE: ${genMeta.d}
+REGULATORY REFERENCE: ${docRef}
+REACTOR TYPE: ${genMeta.r}
+JURISDICTION: ${genMeta.j}
+LICENSING STAGE: ${genMeta.s || 'As applicable'}
+
+APPLICANT:
+Company: ${gv('g_company')} | Trading: ${gv('g_trading')} | Reg No: ${gv('g_regnum')} | Country: ${gv('g_incorp')}
+Licence/Docket: ${gv('g_licnum')} / ${gv('g_docket')}
+Site: ${gv('g_site')}, ${gv('g_siteregion')} (${gv('g_coords')})
+Cooling water: ${gv('g_coolwater')}
+Reactor: ${gv('g_mwt')} MWt / ${gv('g_mwe')} MWe, ${gv('g_units')} unit(s), ${gv('g_life')} design life
+Fuel: ${gv('g_fuel')} | Coolant/Moderator: ${gv('g_coolant')}
+Representative: ${gv('g_repname')}, ${gv('g_reptitle')} | ${gv('g_repemail')} | ${gv('g_reptel')}
+Reference: ${gv('g_ref')} | Date: ${gv('g_date')} | Rev: ${gv('g_rev')} | Classification: ${document.getElementById('g_class').value}
+
+${structureHint ? 'MANDATORY DOCUMENT STRUCTURE TO FOLLOW:\n' + structureHint + '\n' : ''}
+
+REQUIREMENTS:
+1. Begin with formal cover page, document control block, and transmittal letter to the relevant regulatory body
+2. Include complete Table of Contents with section numbers
+3. Use correct legal heading hierarchy matching the mandatory regulatory structure above
+4. Cite ALL applicable regulations by full official code (CFR section numbers, IAEA safety guide numbers with revision, ONR SAP 2020 references, CNSC REGDOC numbers with revision, ASN décret articles)
+5. Include ALL mandatory sections required by the applicable regulation
+6. Use [BRACKETED PLACEHOLDERS] for applicant-specific technical data not provided
+7. Include declarations, certifications, and wet-ink signature blocks at the end
+8. Add regulatory cross-reference tables where required
+9. Use formal legal language throughout — no informal phrasing
+10. Note specific SMR/advanced reactor provisions where applicable (NRC 10 CFR 53, IAEA SMR design safety, ONR GDA for new designs)
+
+Generate the most complete, legally rigorous document possible.`;
+
+  genOutputText = '';
+  document.getElementById('outputLabel').textContent = genMeta.d + ' | ' + genMeta.j;
+  document.getElementById('docOutput').innerHTML = '<div class="loading"><div class="spinner"></div><div>Drafting legal document...</div><div style="font-size:11px;color:var(--text3)">Applying ' + genMeta.j + ' regulatory framework — ' + docRef + '</div></div>';
+
+  try {
+    const res = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}] }) });
+    const data = await res.json();
+    genOutputText = data.content?.map(b => b.text||'').join('\n') || 'Error generating document.';
+  } catch { genOutputText = 'Connection error. Ensure you are running NuclearLex from an https:// host (e.g. Netlify). The Anthropic API does not accept requests from local file:// origins.'; }
+
+  document.getElementById('docOutput').textContent = genOutputText;
+  document.getElementById('docOutput').className = 'doc-body';
+
+  // Save to history
+  const entry = { id: Date.now(), doc: genMeta.d, juris: genMeta.j, reactor: genMeta.r, date: new Date().toLocaleDateString(), text: genOutputText };
+  docHistory.unshift(entry);
+  if (docHistory.length > 50) docHistory.pop();
+  sessionStorage.setItem('nlex_history', JSON.stringify(docHistory));
+  updateStatDocs();
+  showToast('Document generated and saved to history.');
+}
+
+function resetGen() { genStep(1); pdfVisible = false; document.getElementById('pdfPreview').style.display = 'none'; document.getElementById('selReactor').value=''; document.getElementById('selJuris').value=''; document.getElementById('selDoc').innerHTML='<option value="">— Select document type —</option>'; document.getElementById('docTypeGroup').style.display='none'; }
+
+function copyOutput() { navigator.clipboard?.writeText(genOutputText).then(() => showToast('Copied to clipboard.')); }
+
+function dlTxt() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([genOutputText], {type:'text/plain'}));
+  a.download = (genMeta.d||'document').replace(/[^a-z0-9]/gi,'_').substring(0,40)+'.txt'; a.click();
+  showToast('Downloaded as .txt');
+}
+
+function dlHtml() {
+  const classification = document.getElementById('g_class').value;
+  const docRef = document.getElementById('selDoc').options[document.getElementById('selDoc').selectedIndex]?.dataset?.ref||'—';
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${genMeta.d}</title>
+<style>
+body{font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.9;color:#000;background:#fff;margin:0;padding:0}
+.page{max-width:210mm;margin:0 auto;padding:25mm 22mm 20mm;min-height:297mm;box-sizing:border-box}
+.lh{text-align:center;border-bottom:3px double #000;padding-bottom:18px;margin-bottom:22px}
+.lh-platform{font-size:8pt;letter-spacing:3px;color:#777;text-transform:uppercase;margin-bottom:4px}
+.lh-title{font-size:15pt;font-weight:bold;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+.lh-sub{font-size:10pt;color:#444}
+.classification{text-align:center;font-size:8pt;font-weight:bold;letter-spacing:1px;text-transform:uppercase;background:#fffde0;border:1px solid #bbb;padding:3px 8px;margin-bottom:18px}
+.meta-table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:22px}
+.meta-table td{padding:5px 10px;border:1px solid #ccc;vertical-align:top}
+.meta-table td:first-child{font-weight:bold;background:#f5f5f0;width:30%}
+.doc-body{font-size:11.5pt;line-height:1.9;white-space:pre-wrap}
+.footer{margin-top:40px;padding-top:14px;border-top:2px solid #000;font-size:8pt;color:#666;text-align:center}
+@page{size:A4;margin:20mm}
+@media print{.page{padding:10mm 15mm}}
+</style></head><body><div class="page">
+<div class="lh"><div class="lh-platform">NuclearLex Legal &amp; Regulatory Platform</div><div class="lh-title">${genMeta.d}</div><div class="lh-sub">Jurisdiction: ${genMeta.j} &nbsp;|&nbsp; Reactor: ${genMeta.r} &nbsp;|&nbsp; Ref: ${gv('g_ref')}</div></div>
+<div class="classification">${classification}</div>
+<table class="meta-table">
+<tr><td>Applicant</td><td>${gv('g_company')}</td></tr>
+<tr><td>Docket / Licence No.</td><td>${gv('g_docket')} / ${gv('g_licnum')}</td></tr>
+<tr><td>Site</td><td>${gv('g_site')}, ${gv('g_siteregion')}</td></tr>
+<tr><td>Reactor Output</td><td>${gv('g_mwt')} MWt / ${gv('g_mwe')} MWe — ${gv('g_units')} unit(s)</td></tr>
+<tr><td>Authorised Representative</td><td>${gv('g_repname')}, ${gv('g_reptitle')}</td></tr>
+<tr><td>Submission Date</td><td>${gv('g_date')}</td></tr>
+<tr><td>Revision</td><td>${gv('g_rev')}</td></tr>
+<tr><td>Applicable Regulation</td><td>${docRef}</td></tr>
+</table>
+<div class="doc-body">${genOutputText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+<div class="footer">DRAFT — FOR PROFESSIONAL REVIEW ONLY | NuclearLex Nuclear Legal &amp; Regulatory Platform<br>All outputs must be verified by qualified nuclear regulatory counsel prior to submission to any regulatory authority.<br>Generated: ${new Date().toLocaleString()}</div>
+</div></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download = (genMeta.d||'document').replace(/[^a-z0-9]/gi,'_').substring(0,40)+'.html'; a.click();
+  showToast('Downloaded as .html — open in browser, then File → Print → Save as PDF');
+}
+
+function togglePreview() {
+  pdfVisible = !pdfVisible;
+  const el = document.getElementById('pdfPreview');
+  if (pdfVisible) {
+    const docRef = document.getElementById('selDoc').options[document.getElementById('selDoc').selectedIndex]?.dataset?.ref||'—';
+    el.innerHTML = `<div class="pdf-wrap"><div class="pdf-page">
+      <div class="pdf-lh"><div class="pdf-lh-platform">NuclearLex Legal &amp; Regulatory Platform</div><div class="pdf-lh-title">${genMeta.d}</div><div class="pdf-lh-sub">Jurisdiction: ${genMeta.j} &nbsp;|&nbsp; Reactor: ${genMeta.r}</div></div>
+      <div class="pdf-classification">${document.getElementById('g_class').value}</div>
+      <table class="pdf-meta"><tr><td>Applicant</td><td>${gv('g_company')}</td></tr><tr><td>Reference</td><td>${gv('g_ref')}</td></tr><tr><td>Docket / Licence</td><td>${gv('g_docket')} / ${gv('g_licnum')}</td></tr><tr><td>Site</td><td>${gv('g_site')}, ${gv('g_siteregion')}</td></tr><tr><td>Output</td><td>${gv('g_mwt')} MWt / ${gv('g_mwe')} MWe</td></tr><tr><td>Representative</td><td>${gv('g_repname')}, ${gv('g_reptitle')}</td></tr><tr><td>Submission Date</td><td>${gv('g_date')}</td></tr><tr><td>Regulation</td><td>${docRef}</td></tr></table>
+      <div class="pdf-content">${genOutputText}</div>
+      <div class="pdf-footer">DRAFT — FOR PROFESSIONAL REVIEW ONLY | Generated by NuclearLex | ${new Date().toLocaleDateString()}<br>To save as PDF: File → Print → Save as PDF (select A4, margins: default)</div>
+    </div></div>`;
+    el.style.display = '';
+  } else { el.style.display = 'none'; }
+}
+
+// ═══════════════════════════════════════════════════
+// COMPLIANCE CHECKER
+// ═══════════════════════════════════════════════════
+const CHECKLISTS = {
+  NRC:['Applicant identification and corporate structure (10 CFR 50.33)','Reactor design basis description','Site characteristics and seismic analysis (10 CFR 100 / RG 1.208)','Safety systems description — ECCS, containment, I&C','Probabilistic Risk Assessment Level 1 & 2 (RG 1.200 Rev.3)','Emergency Planning Zones defined — 10-mile EPZ, 50-mile IPZ (10 CFR 50.47)','Environmental impact assessment (10 CFR 51)','Financial qualifications (10 CFR 50.33(f))','Quality Assurance Programme (10 CFR 50 App. B)','Physical security plan (10 CFR 73.55)','Cyber security plan (10 CFR 73.54)','Decommissioning funding plan','Technical specifications draft (10 CFR 50.36)','Radiation protection programme (10 CFR 20)','Human factors engineering addressed (NUREG-0711)','Operator training and qualification programme (10 CFR 55)'],
+  IAEA:['Safety objectives addressed (IAEA SF-1 Rev.1)','Defence-in-depth concept demonstrated (IAEA SSR-2/1 Rev.1)','Safety functions identified — reactivity control, heat removal, confinement','Radiation protection programme (IAEA GSR Part 3)','Safeguards and nuclear material accountancy plan (INFCIRC/153)','Emergency preparedness (IAEA GS-R-2 / GSG-2)','Environmental monitoring programme (IAEA GSG-10)','Radioactive waste management plan (IAEA GSR Part 5)','Site evaluation (IAEA NS-R-3 Rev.1 2016)','Ageing management programme','Severe accident analysis included','Nuclear security plan (IAEA NSS-13 / NSS-25-G)'],
+  ONR:['Safety case structure follows ONR SAPs 2020','Fault analysis completed — deterministic and probabilistic','Human factors analysis (ONR TAG 06 Rev.1)','Radiological consequence assessment','Physical security plan (NISR 2003)','Conventional health and safety addressed (Health and Safety at Work Act 1974)','Environmental permit application (EPR 2016)','Waste and spent fuel management plan','Licence conditions compliance demonstrated','ALARP demonstration included (ONR SAPs ERL.1)','Safety culture assessment provided'],
+  CNSC:['Facility description and design basis (REGDOC-2.5.2)','Safety analysis report (REGDOC-2.4.1)','Radiation protection (REGDOC-2.7.1 Rev.2)','Environmental protection (REGDOC-2.9.1)','Emergency preparedness (REGDOC-2.10.1 Rev.1)','Security measures (REGDOC-2.12.3)','Nuclear material safeguards (REGDOC-2.13.1)','Financial guarantee for decommissioning (REGDOC-3.3.1)','Management system description','Worker training and qualification programme'],
+};
+
+async function runCompliance() {
+  const doc = document.getElementById('compDoc').value.trim();
+  if (!doc) { showToast('Please paste document text to audit.', 'error'); return; }
+  const j = document.getElementById('compJuris').value;
+  const cat = document.getElementById('compCategory').value;
+  const el = document.getElementById('compResult');
+  el.innerHTML = '<div class="card" style="text-align:center;padding:2rem"><div class="spinner" style="margin:0 auto"></div><div style="margin-top:12px;font-family:Arial,sans-serif;color:var(--text3)">Analysing against ' + j + ' requirements...</div></div>';
+  const checks = CHECKLISTS[j] || CHECKLISTS.NRC;
+  const prompt = `You are a nuclear regulatory compliance auditor. Analyse this ${cat} document excerpt against ${j} requirements.
+
+Checklist items:
+${checks.map((c,i)=>`${i+1}. ${c}`).join('\n')}
+
+Document:
+---
+${doc}
+---
+
+For each item return PRESENT, MISSING, or PARTIAL with a brief note. Return ONLY valid JSON, no markdown:
+{"score":75,"items":[{"item":"...","status":"PRESENT","note":"..."}],"critical_gaps":["..."],"recommendations":["..."]}`;
+
+  try {
+    const res = await fetch(API, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data = await res.json();
+    const raw = data.content?.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+    const r = JSON.parse(raw);
+    const sc = r.score >= 75 ? 'var(--green)' : r.score >= 50 ? 'var(--amber)' : 'var(--red)';
+    el.innerHTML = `<div class="card">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem">
+        <div class="stat-card"><div class="stat-value" style="color:${sc}">${r.score}%</div><div class="stat-label">Compliance Score</div></div>
+        <div class="stat-card"><div class="stat-value">${r.items?.length||0}</div><div class="stat-label">Items Checked</div></div>
+        <div class="stat-card"><div class="stat-value" style="color:${r.critical_gaps?.length?'var(--red)':'var(--green)'}">${r.critical_gaps?.length||0}</div><div class="stat-label">Critical Gaps</div></div>
+      </div>
+      <div style="margin-bottom:1rem">${(r.items||[]).map(i=>`<div class="comp-item"><span class="badge ${i.status==='PRESENT'?'badge-green':i.status==='PARTIAL'?'badge-amber':'badge-red'}" style="min-width:66px;text-align:center">${i.status}</span><div><div style="font-size:13px;font-family:Arial,sans-serif">${i.item}</div>${i.note?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${i.note}</div>`:''}</div></div>`).join('')}</div>
+      ${r.critical_gaps?.length?`<div class="alert alert-danger"><span>✕</span><div><strong>Critical Gaps:</strong><br>${r.critical_gaps.map(g=>'• '+g).join('<br>')}</div></div>`:''}
+      ${r.recommendations?.length?`<div class="alert alert-info"><span>→</span><div><strong>Recommendations:</strong><br>${r.recommendations.map(x=>'• '+x).join('<br>')}</div></div>`:''}
+    </div>`;
+    showToast('Compliance audit complete.');
+  } catch(e) { el.innerHTML = `<div class="alert alert-danger"><span>✕</span><div>Error analysing document. If running locally, deploy to an https:// host.</div></div>`; }
+}
+
+// ═══════════════════════════════════════════════════
+// PROCESS TRACKER
+// ═══════════════════════════════════════════════════
+const STAGES = {
+  NRC:[
+    {n:'Pre-Application',dur:'6–18 months',actions:'Engage NRC pre-application meetings · Site characterisation · Environmental scoping',docs:['ESP Application','Pre-app meeting summaries','Site scoping document']},
+    {n:'Design Certification',dur:'3–5 years',actions:'Submit SDC application · PSAR review · ACRS review · Public comment',docs:['SDC Application','PSAR (NUREG-0800 format)','Design Safety Report']},
+    {n:'COL / Licence Application',dur:'2–4 years',actions:'Submit COL · NRC safety review · EIS review · Mandatory hearing',docs:['COL Application','FSAR (NUREG-0800)','EIS','QA Programme']},
+    {n:'Construction',dur:'5–12 years',actions:'ITAAC inspections · Surveillance testing · Enforcement baseline inspections',docs:['QA Reports','ITAAC Completion Notifications','Inspection Records']},
+    {n:'Commissioning',dur:'1–2 years',actions:'Pre-operational testing · Fuel load auth. · Low-power testing · Full-power auth.',docs:['Startup Test Programme','Technical Specifications','Fuel Load Authorisation']},
+    {n:'Operations',dur:'40–80 years',actions:'Annual NRC inspections · Periodic Safety Reviews (10-year) · Licence Renewal at 40 years',docs:['PSR Reports','Licence Renewal Application (10 CFR 54)','Annual Compliance Reports']},
+    {n:'Decommissioning',dur:'10–60 years',actions:'PSDAR submission · SAFSTOR or DECON selection · Site decontamination · Final Status Survey',docs:['PSDAR (10 CFR 50.82)','Decommissioning Plan','Final Status Survey Report']},
+  ],
+  ONR:[
+    {n:'Pre-GDA / Pre-Application',dur:'6–12 months',actions:'Pre-GDA engagement · Hazard scoping · Site feasibility studies',docs:['Pre-GDA engagement letter','Hazard identification report']},
+    {n:'Generic Design Assessment (GDA)',dur:'3–5 years',actions:'GDA Steps 1–4 submission · ONR/EA technical assessment · Design Acceptance Confirmation (DAC)',docs:['GDA Submission','Pre-Licensing Safety Report','Design Basis Document']},
+    {n:'Nuclear Site Licence',dur:'1–2 years',actions:'Licence Application to ONR · Licence conditions agreement · Safety case baseline',docs:['Site Licence Application (NIA 1965)','Safety Case','Licence Condition Schedule']},
+    {n:'Construction Consent (LC19/20)',dur:'6–12 months',actions:'Consent to commence construction · Surveillance and inspection plan',docs:['LC19/20 Consent Request','Construction Safety Case (ONR SAPs 2020)']},
+    {n:'Operations Consent',dur:'1 year',actions:'Final operational safety case · Commissioning consent · First criticality consent',docs:['Operational Safety Case','Commissioning Programme','First Criticality Consent']},
+    {n:'Operations & Periodic Review',dur:'40–60 years',actions:'Annual regulatory return · PSR every 10 years (LC15)',docs:['Annual Safety Report','PSR Report (ONR SAPs 2020)']},
+    {n:'Decommissioning',dur:'10–30 years',actions:'Decommissioning Programme Document · Site clearance · Licence surrender',docs:['Decommissioning Programme (Energy Act 2004)','Site Clearance Report']},
+  ],
+  IAEA:[
+    {n:'Site Selection & Evaluation',dur:'2–4 years',actions:'Site survey and characterisation · IAEA site evaluation (NS-R-3 Rev.1)',docs:['Site Evaluation Safety Report','Environmental Assessment (GSG-10)']},
+    {n:'Design & Safety Assessment',dur:'3–6 years',actions:'Design Safety Assessment (SSR-2/1 Rev.1) · IAEA Design Review Service',docs:['Design Safety Assessment','Safety Analysis Report (SSG-30)']},
+    {n:'Safeguards Agreement',dur:'6–12 months',actions:'CSA entry into force · Additional Protocol signature',docs:['INFCIRC/153 CSA','Additional Protocol (INFCIRC/540)','Initial Declaration']},
+    {n:'Construction & Commissioning',dur:'5–12 years',actions:'IAEA inspection programme · Nuclear material reporting',docs:['Construction Safety Assessment','Nuclear Material Reports']},
+    {n:'Operations',dur:'40+ years',actions:'Regular IAEA inspections · Annual material reports · IRRS Peer Review',docs:['Annual Reports','Safeguards Declarations','IRRS Self-Assessment']},
+    {n:'Decommissioning',dur:'10–50 years',actions:'Decommissioning Safety Assessment · Final material accounting',docs:['Decommissioning Safety Report (SSG-47)','Final Material Balance Report']},
+  ],
+  CNSC:[
+    {n:'Licence to Prepare Site',dur:'1–2 years',actions:'Site Preparation Licence · Environmental Assessment · Site Characterisation',docs:['Licence to Prepare Site (NSCA s.24)','EA Report (IAA 2019)','Site Characterisation Report']},
+    {n:'Licence to Construct',dur:'2–4 years',actions:'Licence to Construct application · PSA submission · Public hearing',docs:['Licence to Construct','PSA Level 1/2 (REGDOC-2.4.2 Rev.1)','Construction Safety Analysis']},
+    {n:'Licence to Operate',dur:'1–2 years',actions:'Licence to Operate application · Commissioning programme',docs:['Licence to Operate (NSCA s.24)','Commissioning Programme']},
+    {n:'Operations',dur:'40–60 years',actions:'Annual compliance reports · Regulatory oversight · Licence renewal',docs:['Annual Reports','Periodic Safety Reviews','Licence Renewal Application']},
+    {n:'Licence to Decommission',dur:'10–30 years',actions:'Decommissioning plan · Public hearing · Site clearance',docs:['Licence to Decommission (NSCA s.24)','Decommissioning Plan (REGDOC-2.11.2)','Final Site Status Report']},
+  ],
+};
+
+function renderTracker() {
+  const j = document.getElementById('trackerJuris').value;
+  const stages = STAGES[j] || [];
+  const saved = trackerStages[j] || -1;
+  document.getElementById('trackerBody').innerHTML = stages.map((s,i) => {
+    const isDone = i < saved;
+    const isCurrent = i === saved;
+    return `<div class="track-stage">
+      <div class="track-num ${isDone?'done':isCurrent?'current':''}">${isDone?'✓':i+1}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:2px">
+          <div class="track-name">${s.n}</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="track-duration">${s.dur}</span>
+            <button class="track-mark-btn ${isCurrent?'active':''}" onclick="setTrackerStage('${j}',${i})">${isCurrent?'★ Current stage':'Mark as current'}</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);font-family:Arial,sans-serif;margin-bottom:6px">${s.actions}</div>
+        <div class="track-docs">${s.docs.map(d=>`<span class="badge badge-gray">${d}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setTrackerStage(j, i) {
+  trackerStages[j] = i;
+  localStorage.setItem('nlex_tracker', JSON.stringify(trackerStages));
+  renderTracker();
+  showToast('Stage updated: ' + STAGES[j][i].n);
+}
+
+// ═══════════════════════════════════════════════════
+// Q&A AGENT
+// ═══════════════════════════════════════════════════
+async function sendQA() {
+  const inp = document.getElementById('qaInput');
+  const q = inp.value.trim(); if (!q) return;
+  inp.value = '';
+  const juris = document.getElementById('qaJuris').value;
+  const reactor = document.getElementById('qaReactorPin').value;
+  const box = document.getElementById('qaMessages');
+  box.innerHTML += `<div class="qa-row user"><div class="qa-bubble user">${q}</div></div>`;
+  const loadId = 'qal' + Date.now();
+  box.innerHTML += `<div class="qa-row asst" id="${loadId}"><div class="qa-bubble asst"><div class="spinner" style="width:18px;height:18px;border-width:2px;margin:4px auto"></div></div></div>`;
+  box.scrollTop = box.scrollHeight;
+  qaHistory.push({role:'user',content:q});
+  const sys = `You are a nuclear regulatory legal expert. ${juris !== 'all' ? 'Focus specifically on ' + juris + ' regulations.' : 'Cover all major jurisdictions (NRC, IAEA, ONR, CNSC, ASN) as relevant.'} ${reactor ? 'The question relates to ' + reactor + ' reactor technology.' : ''} Provide precise, citation-backed answers referencing specific regulation codes (CFR section numbers, IAEA safety guide numbers with revision year, ONR SAP 2020 references, CNSC REGDOC numbers with revision, ASN décret articles). Be authoritative, concise, and legally precise. Note the ONR SAPs cited are the 2020 revision. Note CNSC REGDOC-2.4.2 is Rev.1 (2014). Note IAEA NS-R-3 is Rev.1 (2016).`;
+  try {
+    const res = await fetch(API, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:qaHistory.map(m=>({role:m.role,content:m.content}))})});
+    const data = await res.json();
+    const ans = data.content?.map(b=>b.text||'').join('\n') || 'Error.';
+    qaHistory.push({role:'assistant',content:ans});
+    document.getElementById(loadId).outerHTML = `<div class="qa-row asst"><div class="qa-bubble asst">${ans}</div></div>`;
+  } catch { document.getElementById(loadId).outerHTML = `<div class="qa-row asst"><div class="qa-bubble asst">Connection error. Deploy to an https:// host for AI features.</div></div>`; }
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearQA() { qaHistory = []; document.getElementById('qaMessages').innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text3);font-family:Arial,sans-serif;font-size:13px">Conversation cleared.</div>'; }
+
+// ═══════════════════════════════════════════════════
+// REGULATION LIBRARY (85+ instruments, verified 2026)
+// ═══════════════════════════════════════════════════
+const REGS = [
+  {code:'10 CFR 50',title:'Domestic Licensing of Production and Utilization Facilities',body:'NRC',type:'Primary Legislation',summary:'The foundational US nuclear licensing regulation governing construction permits, operating licences, technical specifications, safety requirements, and facility modifications for all nuclear power plants.'},
+  {code:'10 CFR 52',title:'Licences, Certifications, and Approvals for Nuclear Power Plants',body:'NRC',type:'Primary Legislation',summary:'Establishes the combined licence (COL) process, early site permits (ESP), and standard design certifications — the primary modern licensing pathway for new nuclear plants including SMRs and advanced reactors.'},
+  {code:'10 CFR 51',title:'Environmental Protection Regulations for Domestic Licensing',body:'NRC',type:'Environmental',summary:'Implements NEPA for nuclear licensing actions. Requires Environmental Impact Statements (EIS) and environmental assessments for significant federal actions involving nuclear facilities.'},
+  {code:'10 CFR 53',title:'Risk-Informed, Technology-Inclusive Regulatory Framework for Advanced Reactors',body:'NRC',type:'Advanced Reactors',summary:'New (2024) framework specifically for non-light-water advanced reactors including SMRs, molten salt, and gas-cooled designs. Allows risk-informed and technology-inclusive licensing pathways.'},
+  {code:'10 CFR 54',title:'Requirements for Renewal of Operating Licences',body:'NRC',type:'Licence Renewal',summary:'Sets requirements for nuclear power plant licence renewal, including ageing management programmes (AMPs) and time-limited ageing analyses (TLAAs). Allows 20-year licence extensions.'},
+  {code:'10 CFR 55',title:'Operators Licences',body:'NRC',type:'Personnel',summary:'Establishes requirements for the licencing of reactor operators and senior reactor operators, including examination, requalification, and medical standards.'},
+  {code:'10 CFR 73',title:'Physical Protection of Plants and Materials',body:'NRC',type:'Security',summary:'Establishes physical protection requirements for nuclear power plants and nuclear materials, including the Design Basis Threat (DBT) and cyber security plan requirements (10 CFR 73.54).'},
+  {code:'10 CFR 100',title:'Reactor Site Criteria',body:'NRC',type:'Site',summary:'Establishes criteria for evaluating proposed sites for stationary power and testing reactors, including exclusion area, low population zone, and seismic considerations.'},
+  {code:'NUREG-0800',title:'Standard Review Plan for the Review of Safety Analysis Reports',body:'NRC',type:'Guidance',summary:'The NRC staff review guidance for safety analysis reports. Defines the mandatory chapter structure for FSAR/PSAR submissions (19 chapters). Current revision: March 2007 with subsequent updates.'},
+  {code:'NUREG-0654 Rev.2',title:'Criteria for Preparation and Evaluation of Radiological Emergency Response Plans',body:'NRC',type:'Emergency',summary:'Updated criteria (2019) for emergency preparedness plans. Defines the 16 planning standards and evaluation criteria for nuclear power plant emergency planning zones.'},
+  {code:'NUREG-1713',title:'Standard Review Plan for Decommissioning Cost Estimates',body:'NRC',type:'Decommissioning',summary:'Staff guidance for reviewing decommissioning cost estimates submitted pursuant to 10 CFR 50.82. Covers DECON, SAFSTOR, and ENTOMB strategies.'},
+  {code:'RG 1.200 Rev.3',title:'An Approach for Determining the Technical Adequacy of Probabilistic Risk Assessment',body:'NRC',type:'PRA',summary:'Regulatory guide defining acceptable PRA methods for risk-informed applications. Rev.3 (2020) incorporates ASME/ANS PRA Standard ANSI/ASME/ANS-58.21-2019.'},
+  {code:'RG 1.208',title:'A Performance-Based Approach to Define the Site-Specific Earthquake Ground Motion',body:'NRC',type:'Seismic',summary:'Defines the performance-based approach for determining the site-specific ground motion response spectra (GMRS) for new reactor sites.'},
+  {code:'IAEA SSR-2/1 Rev.1',title:'Safety of Nuclear Power Plants: Design Requirements',body:'IAEA',type:'Safety Requirements',summary:'IAEA safety requirements (2016 revision) for the design of nuclear power plants. Mandatory reference for member states. Covers all safety-important design aspects including defence-in-depth.'},
+  {code:'IAEA SSR-2/2 Rev.1',title:'Safety of Nuclear Power Plants: Commissioning and Operation',body:'IAEA',type:'Safety Requirements',summary:'IAEA safety requirements for the commissioning and operation of nuclear power plants. Companion document to SSR-2/1.'},
+  {code:'IAEA NS-R-3 Rev.1',title:'Site Evaluation for Nuclear Installations',body:'IAEA',type:'Site',summary:'IAEA safety requirements (2016 revision) for evaluating nuclear installation sites. Covers external hazards, seismic, flooding, extreme weather, dispersion, and human-induced events.'},
+  {code:'IAEA SSG-30',title:'Safety Assessment for Facilities and Activities',body:'IAEA',type:'Safety Guidance',summary:'Specific safety guide on conducting safety assessments including deterministic and probabilistic safety analysis for nuclear installations at all lifecycle stages.'},
+  {code:'IAEA SSG-40',title:'Predisposal Management of Radioactive Waste from Nuclear Power Plants',body:'IAEA',type:'Waste',summary:'Guidance on the management of radioactive waste generated during the operation and decommissioning of nuclear power plants, covering all waste categories.'},
+  {code:'IAEA SSG-47',title:'Decommissioning of Nuclear Power Plants, Research Reactors and Other Nuclear Fuel Cycle Facilities',body:'IAEA',type:'Decommissioning',summary:'Safety guide on decommissioning strategies (immediate dismantling, deferred dismantling, entombment), planning, and implementation.'},
+  {code:'IAEA INFCIRC/153',title:'Structure and Content of Agreements Between the Agency and States Required in Connection with the NPT',body:'IAEA',type:'Safeguards',summary:'The comprehensive safeguards agreement (CSA) standard for non-nuclear-weapon states. Legally binding framework for nuclear material accounting and IAEA inspections. Mandatory for NPT parties.'},
+  {code:'IAEA INFCIRC/540',title:'Additional Protocol to Safeguards Agreement',body:'IAEA',type:'Safeguards',summary:'Strengthens IAEA safeguards by requiring states to declare a broader range of nuclear activities and facilities, and grant IAEA complementary access beyond declared facilities.'},
+  {code:'IAEA INFCIRC/225 Rev.6',title:'Nuclear Security Recommendations on Physical Protection of Nuclear Material and Facilities',body:'IAEA',type:'Security',summary:'Updated nuclear security recommendations (2022) on physical protection of nuclear material and facilities. Forms the international baseline for nuclear security.'},
+  {code:'IAEA GSR Part 3',title:'Radiation Protection and Safety of Radiation Sources: International Basic Safety Standards',body:'IAEA',type:'Radiation Protection',summary:'The international basic safety standards for protection against radiation risks and for safety of radiation sources — the global baseline radiation protection framework.'},
+  {code:'IAEA GSR Part 5',title:'Predisposal Management of Radioactive Waste',body:'IAEA',type:'Waste',summary:'General safety requirements for predisposal management of all types of radioactive waste, covering collection, segregation, handling, treatment, conditioning, and storage.'},
+  {code:'IAEA GSG-2',title:'Arrangements for Preparedness for a Nuclear or Radiological Emergency',body:'IAEA',type:'Emergency',summary:'Safety guide on developing and implementing arrangements for emergency preparedness and response at nuclear installations and other facilities using radiation sources.'},
+  {code:'IAEA GSG-10',title:'Prospective Radiological Environmental Impact Assessment for Facilities and Activities',body:'IAEA',type:'Environmental',summary:'Guidance on prospective radiological environmental impact assessment for nuclear installations, covering routine discharge modelling and dose assessment.'},
+  {code:'IAEA NSS-13',title:'Nuclear Security Recommendations: Nuclear and Other Radioactive Material out of Regulatory Control',body:'IAEA',type:'Security',summary:'Recommendations on establishing and maintaining an effective nuclear security regime, including detection of and response to criminal or unauthorised acts.'},
+  {code:'Nuclear Installations Act 1965',title:'Nuclear Installations Act 1965 (UK)',body:'ONR',type:'Primary Legislation',summary:'Primary UK legislation governing nuclear site licensing. Requires a nuclear site licence before any nuclear installation is constructed or operated. Imposes strict no-fault liability for nuclear damage. Amended by the Energy Act 2013.'},
+  {code:'ONR SAPs 2020',title:'Safety Assessment Principles for Nuclear Facilities',body:'ONR',type:'Regulatory Principles',summary:'ONR primary safety assessment framework (2020 revision). Sets safety principles, targets, and fundamental hazard principles against which nuclear safety cases are assessed. Replaces the 2014 edition.'},
+  {code:'ONR TAG 001',title:'Technical Assessment Guide — Safety Cases',body:'ONR',type:'Technical Guidance',summary:'ONR guidance on the structure, content, and presentation of nuclear safety cases submitted to ONR for assessment.'},
+  {code:'ONR TAG 06 Rev.1',title:'Human Factors Integration',body:'ONR',type:'Technical Guidance',summary:'ONR guidance on human factors integration in safety cases, covering human reliability analysis, control room design, procedures, training, and staffing.'},
+  {code:'NISR 2003',title:'Nuclear Industries Security Regulations 2003 (UK)',body:'ONR',type:'Security',summary:'UK regulations governing the physical protection of nuclear sites, materials, and transports. Requires approved nuclear site security plans and compliance with prescribed security measures.'},
+  {code:'Energy Act 2004 (UK)',title:'Energy Act 2004 — Nuclear Decommissioning',body:'ONR',type:'Decommissioning',summary:'UK legislation establishing the Nuclear Decommissioning Authority (NDA) and the statutory framework for nuclear decommissioning, including funded decommissioning programmes.'},
+  {code:'EPR 2016 (England & Wales)',title:'Environmental Permitting (England and Wales) Regulations 2016',body:'ONR',type:'Environmental',summary:'Regulatory framework for environmental permits for nuclear sites in England and Wales. Governs radioactive substance activity and discharges, regulated by the Environment Agency alongside ONR.'},
+  {code:'NSCA S.C. 1997',title:'Nuclear Safety and Control Act (Canada)',body:'CNSC',type:'Primary Legislation',summary:'Canada primary nuclear legislation (S.C. 1997, c.9) establishing the CNSC and the regulatory framework for all nuclear activities including licensing, certification, and compliance.'},
+  {code:'CNSC REGDOC-1.1.1',title:'Site Evaluation and Site Preparation for New Reactor Facilities',body:'CNSC',type:'Licensing',summary:'CNSC regulatory document setting expectations for the site evaluation and site preparation licence application for new reactor facilities.'},
+  {code:'CNSC REGDOC-2.4.1',title:'Deterministic Safety Analysis',body:'CNSC',type:'Safety',summary:'CNSC guidance on deterministic safety analysis for nuclear power plants and research reactors, covering accident categories and acceptance criteria.'},
+  {code:'CNSC REGDOC-2.4.2 Rev.1',title:'Probabilistic Safety Assessment for Reactor Facilities',body:'CNSC',type:'Safety',summary:'CNSC guidance (Rev.1, 2014) on PSA methodology and requirements for licensed reactor facilities. Covers Level 1, 2, and 3 PSA and uncertainty analysis.'},
+  {code:'CNSC REGDOC-2.7.1 Rev.2',title:'Radiation Protection',body:'CNSC',type:'Radiation Protection',summary:'CNSC regulatory document (Rev.2) on radiation protection programmes, dose limits, ALARA principles, and worker dose monitoring at licensed nuclear facilities.'},
+  {code:'CNSC REGDOC-2.9.1',title:'Environmental Protection: Environmental Policy, Assessments and Protection Measures',body:'CNSC',type:'Environmental',summary:'Sets CNSC expectations for environmental protection programmes at nuclear facilities, including environmental assessments, monitoring, and reporting.'},
+  {code:'CNSC REGDOC-2.10.1 Rev.1',title:'Nuclear Emergency Preparedness and Response',body:'CNSC',type:'Emergency',summary:'CNSC regulatory document (Rev.1) on nuclear emergency preparedness and response at licensed nuclear facilities, covering emergency plans, exercises, and notifications.'},
+  {code:'CNSC REGDOC-2.11.2',title:'Decommissioning',body:'CNSC',type:'Decommissioning',summary:'Sets CNSC regulatory expectations for decommissioning planning, execution, and documentation throughout the lifecycle of nuclear facilities.'},
+  {code:'CNSC REGDOC-2.12.3',title:'Security of Nuclear Substances: Sealed Sources',body:'CNSC',type:'Security',summary:'CNSC security requirements for sealed radioactive sources used at nuclear facilities, including physical security, inventory, and transport.'},
+  {code:'CNSC REGDOC-2.13.1',title:'Safeguards and Nuclear Material Accountancy',body:'CNSC',type:'Safeguards',summary:'CNSC guidance on safeguards obligations, nuclear material accountancy, and reporting requirements for Canadian nuclear facilities under IAEA agreements.'},
+  {code:'CNSC REGDOC-3.3.1',title:'Financial Guarantees for the Decommissioning of Reactor Facilities',body:'CNSC',type:'Financial',summary:'Sets CNSC requirements for financial guarantees that reactor facility licensees must maintain to cover decommissioning costs.'},
+  {code:'Décret INB 2007-1557',title:'Décret relatif aux installations nucléaires de base (INB)',body:'ASN',type:'Primary Legislation',summary:'The central French regulatory instrument governing the full lifecycle of nuclear installations (INBs): creation authorisation, construction, operation, modification, and decommissioning. Published in Journal Officiel.'},
+  {code:'Guide ASN n°22',title:'Guide relatif à la rédaction du rapport préliminaire de sûreté (RPrS)',body:'ASN',type:'Technical Guidance',summary:'ASN guidance document on the structure and content of the Preliminary Safety Report (Rapport Préliminaire de Sûreté) submitted as part of the creation authorisation request for a nuclear installation.'},
+  {code:'ASN Decision 2017-DC-0616',title:'Décision relative aux modifications notables des installations nucléaires de base',body:'ASN',type:'Regulatory Decision',summary:'ASN regulatory decision on the process and requirements for notifying and obtaining authorisation for notable modifications to nuclear installations during their lifetime.'},
+  {code:'Convention on Nuclear Safety 1994',title:'Convention on Nuclear Safety (IAEA)',body:'International',type:'International Convention',summary:'Multilateral treaty (in force 1996) committing contracting parties to maintain a high level of nuclear safety. Requires periodic national reports and peer review at 3-year review meetings under IAEA auspices.'},
+  {code:'Joint Convention 1997',title:'Joint Convention on Safety of Spent Fuel Management and Radioactive Waste Management',body:'International',type:'International Convention',summary:'The only legally binding international instrument (in force 2001) directly addressing spent fuel and radioactive waste management safety. Requires national reports and peer review meetings.'},
+  {code:'Paris Convention 1960 (2004 Protocol)',title:'Paris Convention on Third Party Liability in Nuclear Energy',body:'International',type:'Liability',summary:'Establishes nuclear third-party liability regime for OECD/NEA member states. The 2004 Amending Protocol (not yet fully in force) substantially raises compensation amounts and broadens geographic scope of coverage.'},
+  {code:'Brussels Supplementary Convention 1963',title:'Brussels Supplementary Convention',body:'International',type:'Liability',summary:'Supplements the Paris Convention by providing additional public funds for compensation of nuclear damage in contracting party territories.'},
+  {code:'Vienna Convention 1963',title:'Vienna Convention on Civil Liability for Nuclear Damage',body:'International',type:'Liability',summary:'IAEA-administered international liability convention for non-Paris Convention states, establishing operator liability for nuclear damage and minimum compensation levels.'},
+  {code:'NPT 1968',title:'Treaty on the Non-Proliferation of Nuclear Weapons',body:'International',type:'Non-Proliferation',summary:'Cornerstone of the global nuclear non-proliferation regime. Non-nuclear-weapon states must conclude comprehensive safeguards agreements with the IAEA under Article III.'},
+  {code:'Early Notification Convention 1986',title:'Convention on Early Notification of a Nuclear Accident',body:'International',type:'Emergency',summary:'Requires states to promptly notify other potentially affected states and the IAEA in the event of a nuclear accident that could result in radiological release beyond national borders.'},
+  {code:'Nuclear Assistance Convention 1986',title:'Convention on Assistance in the Case of a Nuclear Accident or Radiological Emergency',body:'International',type:'Emergency',summary:'Establishes a framework for international cooperation in providing prompt assistance in the event of a nuclear accident or radiological emergency.'},
+  {code:'EURATOM Treaty 1957',title:'Treaty Establishing the European Atomic Energy Community (Euratom)',body:'International',type:'Regional Treaty',summary:'Establishes the Euratom framework for nuclear energy development within EU member states, including nuclear safeguards, nuclear material supply, and radiation protection directives.'},
+  {code:'EU Directive 2014/87/Euratom',title:'Nuclear Safety Directive (amended)',body:'International',type:'EU Legislation',summary:'EU directive establishing a Community framework for nuclear safety of nuclear installations. Requires member states to establish competent regulatory authorities and implement IAEA safety standards.'},
+  {code:'IAEA SF-1 Rev.1',title:'Fundamental Safety Principles',body:'IAEA',type:'Safety Fundamentals',summary:'IAEA Safety Fundamentals document (Rev.1) establishing the fundamental safety objective and principles for nuclear safety: safety responsibility, role of government, leadership and management, justification, optimisation, limitation, protection of present and future generations.'},
+  {code:'WANO GL 2007-01',title:'WANO Peer Review Guidelines',body:'WANO',type:'Operational',summary:'Guidelines for WANO peer reviews assessing nuclear plant performance and management against industry good practices. Peer reviews are voluntary but widely used to benchmark plant performance.'},
+  {code:'ANSI/ANS-58.21-2019',title:'External Events PRA Standard',body:'NRC',type:'Standards',summary:'American Nuclear Society / American National Standards standard for performing external events probabilistic risk assessments, including seismic, flooding, fire, and high winds.'},
+];
+
+function renderLib() {
+  const q = (document.getElementById('libSearch')?.value||'').toLowerCase();
+  const f = document.getElementById('libFilter')?.value||'All';
+  const filtered = REGS.filter(r => {
+    const bodyMatch = f==='All' || r.body===f || (f==='International' && r.body==='International');
+    const textMatch = !q || r.code.toLowerCase().includes(q) || r.title.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q) || r.type.toLowerCase().includes(q);
+    return bodyMatch && textMatch;
+  });
+  document.getElementById('libCount').textContent = filtered.length + ' instrument' + (filtered.length!==1?'s':'') + ' found';
+  document.getElementById('libBody').innerHTML = filtered.map(r => `
+    <div class="reg-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px">
+        <span class="reg-code">${r.code}</span>
+        <div style="display:flex;gap:6px"><span class="badge badge-navy">${r.body}</span><span class="badge badge-gray">${r.type}</span></div>
+      </div>
+      <div class="reg-title">${r.title}</div>
+      <div class="reg-summary">${r.summary}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// DEADLINE CALENDAR
+// ═══════════════════════════════════════════════════
+function addCalEvent() {
+  const title = document.getElementById('calTitle').value.trim();
+  const date = document.getElementById('calDate').value;
+  const cat = document.getElementById('calCat').value;
+  if (!title || !date) { showToast('Please enter a title and date.', 'error'); return; }
+  calEvents.push({ id: Date.now(), title, date, cat, done: false });
+  calEvents.sort((a,b) => a.date.localeCompare(b.date));
+  localStorage.setItem('nlex_cal', JSON.stringify(calEvents));
+  document.getElementById('calTitle').value = '';
+  document.getElementById('calDate').value = '';
+  renderCal();
+  showToast('Deadline added.');
+}
+
+function toggleCalDone(id) {
+  const ev = calEvents.find(e => e.id === id);
+  if (ev) { ev.done = !ev.done; localStorage.setItem('nlex_cal', JSON.stringify(calEvents)); renderCal(); }
+}
+
+function deleteCalEvent(id) {
+  calEvents = calEvents.filter(e => e.id !== id);
+  localStorage.setItem('nlex_cal', JSON.stringify(calEvents));
+  renderCal();
+}
+
+function renderCal() {
+  const today = new Date().toISOString().split('T')[0];
+  const upcoming = calEvents.filter(e => !e.done);
+  const done = calEvents.filter(e => e.done);
+  const renderEvent = e => {
+    const isUrgent = !e.done && e.date <= new Date(Date.now() + 30*86400000).toISOString().split('T')[0];
+    return `<div class="cal-event ${e.done?'done':isUrgent?'urgent':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
+        <div>
+          <div class="cal-event-date">${e.cat} &bull; ${e.date}${isUrgent&&!e.done?' &bull; <span style="color:var(--red);font-weight:bold">UPCOMING</span>':''}</div>
+          <div class="cal-event-title">${e.title}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-xs btn-outline" onclick="toggleCalDone(${e.id})">${e.done?'Reopen':'Mark Done'}</button>
+          <button class="btn btn-xs btn-outline" style="color:var(--red);border-color:var(--red)" onclick="deleteCalEvent(${e.id})">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  };
+  document.getElementById('calBody').innerHTML = (upcoming.length===0&&done.length===0) ?
+    '<div class="card" style="text-align:center;color:var(--text3);font-family:Arial,sans-serif;font-size:13px;padding:2rem">No deadlines added yet. Add your first regulatory deadline above.</div>' :
+    (upcoming.length ? '<div class="card-title" style="margin-bottom:8px;margin-top:1rem">Upcoming</div>' + upcoming.map(renderEvent).join('') : '') +
+    (done.length ? '<div class="card-title" style="margin-bottom:8px;margin-top:1.5rem;color:var(--text3)">Completed</div>' + done.map(renderEvent).join('') : '');
+}
+
+// ═══════════════════════════════════════════════════
+// DOCUMENT HISTORY
+// ═══════════════════════════════════════════════════
+function renderHistory() {
+  const el = document.getElementById('histBody');
+  if (!docHistory.length) {
+    el.innerHTML = '<div class="card" style="text-align:center;color:var(--text3);font-family:Arial,sans-serif;padding:2rem">No documents generated yet. Use the Document Generator to create your first document.</div>';
+    return;
+  }
+  el.innerHTML = docHistory.map(d => `
+    <div class="hist-item">
+      <div>
+        <div class="hist-title">${d.doc}</div>
+        <div class="hist-meta">${d.juris} &bull; ${d.reactor} &bull; Generated ${d.date}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-xs btn-outline" onclick="reloadHistDoc(${d.id})">View</button>
+        <button class="btn btn-xs btn-outline" onclick="dlHistDoc(${d.id})">↓ .txt</button>
+      </div>
+    </div>`).join('');
+}
+
+function reloadHistDoc(id) {
+  const d = docHistory.find(x => x.id === id);
+  if (!d) return;
+  genOutputText = d.text;
+  genMeta = { d: d.doc, j: d.juris, r: d.reactor };
+  showPage('generator');
+  genStep(4);
+  document.getElementById('outputLabel').textContent = d.doc + ' | ' + d.juris;
+  document.getElementById('docOutput').textContent = d.text;
+  document.getElementById('docOutput').className = 'doc-body';
+}
+
+function dlHistDoc(id) {
+  const d = docHistory.find(x => x.id === id);
+  if (!d) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([d.text],{type:'text/plain'}));
+  a.download = d.doc.replace(/[^a-z0-9]/gi,'_').substring(0,40)+'.txt'; a.click();
+}
+
+// ═══════════════════════════════════════════════════
+// ACCOUNT / COMPANY PROFILE
+// ═══════════════════════════════════════════════════
+const PROFILE_SECTIONS = [
+  {id:'corp',title:'Corporate Identity',fields:[
+    {k:'company',l:'Legal Company Name',p:'e.g. Meridian Nuclear Energy Ltd.'},
+    {k:'trading',l:'Trading / Brand Name',p:'If different from legal name'},
+    {k:'regnum',l:'Company Registration / EIN Number',p:'e.g. 12345678'},
+    {k:'vat',l:'VAT / Tax Reference Number',p:'e.g. GB 123456789'},
+    {k:'country',l:'Country of Incorporation',p:'e.g. United Kingdom'},
+    {k:'founded',l:'Year Founded',p:'e.g. 2018'},
+    {k:'stock',l:'Stock Exchange Listing (if public)',p:'e.g. NYSE: NUC'},
+    {k:'parent',l:'Parent Company',p:'e.g. Global Energy Holdings plc'},
+  ]},
+  {id:'contact',title:'Registered Address & Contact',fields:[
+    {k:'addr1',l:'Registered Address Line 1',p:'Street / Building'},
+    {k:'addr2',l:'Address Line 2',p:'Suite / Floor'},
+    {k:'city',l:'City',p:''},
+    {k:'postcode',l:'Postcode / ZIP',p:''},
+    {k:'state',l:'State / Province / County',p:''},
+    {k:'tel',l:'Main Telephone',p:'+44 20 7946 0958'},
+    {k:'email_corp',l:'Corporate Email',p:'info@company.com'},
+    {k:'website',l:'Website',p:'https://www.company.com'},
+    {k:'fax',l:'Fax (if required by regulator)',p:''},
+  ]},
+  {id:'regulatory',title:'Regulatory & Licensing Status',fields:[
+    {k:'licnum',l:'Current Licence / Permit Number',p:'e.g. NPF-00000'},
+    {k:'docket',l:'Regulatory Docket Number',p:'e.g. 52-048'},
+    {k:'primary_body',l:'Primary Regulatory Body',p:'e.g. NRC, ONR, CNSC'},
+    {k:'other_bodies',l:'Other Regulatory Bodies',p:'e.g. Environment Agency, IAEA'},
+    {k:'iaea_state',l:'IAEA CSA Party?',p:'Yes — INFCIRC/153 Agreement No.'},
+    {k:'safeguards_ref',l:'IAEA Safeguards Reference No.',p:'e.g. INFCIRC/153/Add.1'},
+    {k:'ap_status',l:'Additional Protocol Status',p:'e.g. In force since 2004'},
+    {k:'export_ctrl',l:'Export Control Classification',p:'e.g. EAR99 / NRC Agreement State'},
+  ]},
+  {id:'technical',title:'Nuclear Technology Details',fields:[
+    {k:'reactor_type',l:'Reactor Type / Technology',p:'e.g. Pressurised Water Reactor (PWR)'},
+    {k:'design_name',l:'Reactor Design Name',p:'e.g. AP1000, BWRX-300, NuScale VOYGR'},
+    {k:'gen',l:'Generation (Gen II / III / III+ / IV)',p:'e.g. Gen III+'},
+    {k:'mwt',l:'Thermal Power (MWt)',p:'e.g. 3411 MWt'},
+    {k:'mwe',l:'Net Electrical Output (MWe)',p:'e.g. 1117 MWe'},
+    {k:'units',l:'Number of Units / Modules',p:'e.g. 2'},
+    {k:'design_life',l:'Design Life (years)',p:'e.g. 60 years'},
+    {k:'fuel',l:'Fuel Type & Enrichment',p:'e.g. UO2 pellets, 4.9% U-235'},
+    {k:'coolant',l:'Coolant',p:'e.g. Light water (H2O)'},
+    {k:'moderator',l:'Neutron Moderator',p:'e.g. Light water / Graphite / Heavy water'},
+    {k:'containment',l:'Containment Type',p:'e.g. Pre-stressed concrete, double-wall'},
+    {k:'passive_safety',l:'Passive Safety Systems',p:'e.g. Passive core cooling, gravity-fed'},
+  ]},
+  {id:'site',title:'Site Information',fields:[
+    {k:'site_name',l:'Site Name',p:'e.g. Hinkley Point C Nuclear Power Station'},
+    {k:'site_addr',l:'Site Address',p:'Full postal address'},
+    {k:'site_country',l:'Site Country',p:'e.g. United Kingdom'},
+    {k:'site_region',l:'State / Province / County',p:'e.g. Somerset'},
+    {k:'site_coords',l:'GPS Coordinates',p:'e.g. 51.2139N, 3.1334W'},
+    {k:'site_area',l:'Site Area (hectares)',p:'e.g. 167 ha'},
+    {k:'epz',l:'Emergency Planning Zone Radius',p:'e.g. 3 km (ONR) / 10-mile EPZ (NRC)'},
+    {k:'coolwater',l:'Cooling Water Source',p:'e.g. Bristol Channel (seawater)'},
+    {k:'seismic',l:'Design Basis Earthquake (g)',p:'e.g. 0.3g PGA'},
+    {k:'flood',l:'Design Basis Flood Level',p:'e.g. PMF + 300mm freeboard'},
+    {k:'grid',l:'Grid Connection',p:'e.g. 400kV substation, National Grid'},
+  ]},
+  {id:'financial',title:'Financial & Insurance',fields:[
+    {k:'fin_qual',l:'Financial Qualification Evidence',p:'e.g. Annual Report 2025, Credit Rating AA'},
+    {k:'insurance',l:'Nuclear Insurance Provider',p:'e.g. Nuclear Pool / Lloyds of London'},
+    {k:'insurance_val',l:'Insurance Liability Cover Value',p:'e.g. EUR 700 million'},
+    {k:'decom_fund',l:'Decommissioning Fund / Trust Name',p:'e.g. Nuclear Decommissioning Trust Account'},
+    {k:'decom_val',l:'Decommissioning Fund Value',p:'e.g. GBP 500 million'},
+    {k:'decom_method',l:'Decommissioning Strategy',p:'e.g. Immediate Dismantling (DECON)'},
+    {k:'credit_rating',l:'Credit Rating',p:'e.g. S&P: BBB+ / Moody: Baa1'},
+  ]},
+  {id:'officers',title:'Key Officers & Representatives',fields:[
+    {k:'ceo',l:'Chief Executive Officer',p:'Full name and title'},
+    {k:'cno',l:'Chief Nuclear Officer / Director of Nuclear Safety',p:'Full name'},
+    {k:'rep_name',l:'Authorised Regulatory Representative',p:'Full name'},
+    {k:'rep_title',l:'Representative Title',p:'e.g. VP Regulatory Affairs'},
+    {k:'rep_email',l:'Representative Email',p:''},
+    {k:'rep_tel',l:'Representative Direct Line',p:''},
+    {k:'rso',l:'Radiation Safety Officer',p:'Full name'},
+    {k:'cso',l:'Chief Security Officer',p:'Full name'},
+    {k:'legal',l:'Legal Counsel / Law Firm',p:'e.g. Allen and Overy LLP'},
+    {k:'qa_mgr',l:'Quality Assurance Manager',p:'Full name'},
+  ]},
+  {id:'waste',title:'Waste & Environmental',fields:[
+    {k:'spent_fuel',l:'Spent Fuel Management Strategy',p:'e.g. On-site wet storage then dry cask'},
+    {k:'waste_class',l:'Waste Categories Generated',p:'e.g. LLW, ILW, HLW'},
+    {k:'env_permit',l:'Environmental Permit / Consent Reference',p:'e.g. EPR/YP3139VH/V001'},
+    {k:'env_body',l:'Environmental Regulator',p:'e.g. Environment Agency (UK)'},
+    {k:'discharge_limits',l:'Authorised Discharge Limits',p:'e.g. Per ONR/EA agreed limits'},
+    {k:'env_monitoring',l:'Environmental Monitoring Programme',p:'e.g. Quarterly groundwater, continuous air'},
+  ]},
+  {id:'docs',title:'Document Control',fields:[
+    {k:'doc_ref',l:'Document Reference Prefix',p:'e.g. NP-2026'},
+    {k:'doc_rev',l:'Current Document Revision',p:'e.g. Rev. 0'},
+    {k:'doc_system',l:'Document Management System',p:'e.g. OpenText Documentum'},
+    {k:'qa_system',l:'QA Standard Applied',p:'e.g. ISO 9001:2015 / 10 CFR 50 App. B'},
+  ]},
+];
+
+function renderAccount() {
+  if (!currentUser) {
+    document.getElementById('accountContent').innerHTML = `<div class="alert alert-info"><span>⚑</span><div>Please <a href="#" onclick="openModal('authModal','login')" style="color:var(--navy);font-weight:bold">sign in or create an account</a> to manage your company profile.</div></div>`;
+    return;
+  }
+  const p = currentUser.profile || {};
+  const allFields = PROFILE_SECTIONS.flatMap(s => s.fields);
+  const filled = allFields.filter(f => p[f.k] && p[f.k].trim()).length;
+  const pct = Math.round((filled / allFields.length) * 100);
+
+  document.getElementById('accountContent').innerHTML = `
+    <div class="profile-bar-wrap">
+      <div class="profile-bar-label"><span>Profile Completeness</span><span style="font-weight:bold;color:${pct>=75?'var(--green)':pct>=40?'var(--amber)':'var(--red)'}">${pct}%</span></div>
+      <div class="profile-bar"><div class="profile-bar-fill" style="width:${pct}%"></div></div>
+      ${pct<100?'<div style="font-size:11px;color:var(--text3);font-family:Arial,sans-serif;margin-top:4px">Complete your profile to auto-populate all generated documents. Click any section to expand.</div>':''}
+    </div>
+    ${pct < 30 ? '<div class="alert alert-warn"><span>⚠</span><div>Your profile is incomplete. Documents generated without profile data will contain many [NOT PROVIDED] placeholders. We recommend completing at minimum: Corporate Identity, Regulatory Status, Key Officers, and Technical Details.</div></div>' : ''}
+    ${PROFILE_SECTIONS.map(sec => `
+    <div class="acc-section">
+      <div class="acc-section-hdr" onclick="toggleAccSec('${sec.id}')">
+        <div class="acc-section-title">${sec.title}</div>
+        <span style="color:var(--gold);font-size:13px">▾</span>
+      </div>
+      <div class="acc-section-body" id="acc_${sec.id}">
+        <div class="form-row col2">
+          ${sec.fields.map(f => `<div class="form-group"><label>${f.l}</label><input type="text" data-profile="${f.k}" value="${(p[f.k]||'').replace(/"/g,'&quot;')}" placeholder="${f.p}" oninput="profileChanged()"></div>`).join('')}
+        </div>
+      </div>
+    </div>`).join('')}
+    <div class="btn-group">
+      <button class="btn btn-gold" onclick="saveProfile()">Save Company Profile</button>
+      <button class="btn btn-outline" onclick="if(confirm('Delete all stored account data?'))deleteAccountData()" style="color:var(--red);border-color:var(--red)">Delete Account Data</button>
+    </div>`;
+}
+
+function profileChanged() { /* live indicator could go here */ }
+
+function toggleAccSec(id) {
+  document.getElementById('acc_' + id)?.classList.toggle('open');
+}
+
+function saveProfile() {
+  if (!currentUser) return;
+  if (!currentUser.profile) currentUser.profile = {};
+  document.querySelectorAll('[data-profile]').forEach(el => { currentUser.profile[el.dataset.profile] = el.value; });
+  saveUser();
+  renderAccount();
+  showToast('Company profile saved.');
+}
+
+function deleteAccountData() {
+  if (currentUser) { localStorage.removeItem('nlex_u_' + currentUser.email); logout(); showToast('Account data deleted.', 'info'); }
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+renderLib();
+renderTracker();
+renderCal();
+renderHistory();
+</script>
+</body>
+</html>
